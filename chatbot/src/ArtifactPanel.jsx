@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useRef, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import { api, messageOffset } from "./api";
@@ -89,7 +90,7 @@ function DefinitionPreview({ artifact }) {
         {error}
       </p>
     );
-  if (!data) return <p className="muted">正在读取…</p>;
+  if (!data) return <p className="muted">{chatT("正在读取…", "Loading…")}</p>;
   const target = definitionTarget(artifact);
   if (target)
     return (
@@ -111,16 +112,16 @@ function DefinitionPreview({ artifact }) {
     <section className="definition-preview">
       <div className="definition-summary">
         <span className="artifact-type-label">
-          {artifact.kind === "sop" ? "LOOP" : "角色"}
+          {artifact.kind === "sop" ? "LOOP" : chatT("角色", "Roles")}
         </span>
         <h2>{data.name || artifact.name}</h2>
         <p>{data.description}</p>
         <small>
           {artifact.draft && !artifact.draft.saved
-            ? "待确认"
+            ? chatT("待确认", "Needs review")
             : data.status === "published"
-              ? "已发布"
-              : "已保存"}
+              ? chatT("已发布", "Published")
+              : chatT("已保存", "Saved")}
         </small>
       </div>
       {artifact.kind === "sop" ? (
@@ -132,14 +133,14 @@ function DefinitionPreview({ artifact }) {
                 <strong>{node.name || node.id}</strong>
                 <small>
                   {node.type === "approval"
-                    ? "人工确认"
+                    ? chatT("人工确认", "Human approval")
                     : node.type === "script"
-                      ? "脚本"
-                      : "角色执行"}
+                      ? chatT("脚本", "Script")
+                      : chatT("角色执行", "Role execution")}
                 </small>
                 {node.type === "approval" && node.taskPrompt ? (
                   <details>
-                    <summary>确认要求</summary>
+                    <summary>{chatT("确认要求", "Confirmation required")}</summary>
                     <RichContent message={node.taskPrompt} />
                   </details>
                 ) : null}
@@ -149,12 +150,12 @@ function DefinitionPreview({ artifact }) {
         </ol>
       ) : (
         <>
-          <h3>工作说明</h3>
+          <h3>{chatT("工作说明", "Work description")}</h3>
           <RichContent
             message={data.prompt || data.description || "暂无说明"}
           />
           {data.model ? (
-            <small className="muted">模型 · {data.model}</small>
+            <small className="muted">{chatT("模型 · ", "Model · ")}{data.model}</small>
           ) : null}
         </>
       )}
@@ -171,7 +172,7 @@ function OperationPreview({ artifact, runs }) {
     <section className="operation-preview">
       {run ? (
         <p>
-          {run.workflowSnapshot?.name || "LOOP 运行"}
+          {run.workflowSnapshot?.name || chatT("LOOP 运行", "LOOP run")}
           {node ? ` · ${node.name || node.id}` : ""}
         </p>
       ) : null}
@@ -415,7 +416,7 @@ export default function ArtifactPanel({
           aria-valuemin={0}
           aria-valuemax={layout.maxWidth}
           aria-valuenow={layout.width}
-          aria-label="调整产物侧栏宽度"
+          aria-label={chatT("调整产物侧栏宽度", "Resize artifact sidebar")}
           tabIndex={open ? 0 : -1}
           aria-hidden={!open || undefined}
           inert={!open}
@@ -434,7 +435,7 @@ export default function ArtifactPanel({
         id="conversation-artifacts"
         role={layout.compact ? "dialog" : "complementary"}
         aria-modal={layout.compact && open ? "true" : undefined}
-        aria-label={view === "changes" ? "会话改动" : browsing ? "Agent 浏览器" : coding ? "工作区 IDE" : "会话产物"}
+        aria-label={view === "changes" ? chatT("会话改动", "Conversation changes") : browsing ? chatT("Agent 浏览器", "Agent browser") : coding ? chatT("工作区 IDE", "Workspace IDE") : chatT("会话产物", "Conversation artifacts")}
         aria-hidden={!open || undefined}
         inert={!open}
         data-compact={layout.compact || undefined}
@@ -442,7 +443,7 @@ export default function ArtifactPanel({
         data-resizing={layout.dragging || undefined}
       >
         <header className="artifact-panel-header">
-          <div className="artifact-panel-tabs" role="tablist" aria-label="侧栏内容">
+          <div className="artifact-panel-tabs" role="tablist" aria-label={chatT("侧栏内容", "Sidebar content")}>
             <button
               type="button"
               role="tab"
@@ -451,7 +452,7 @@ export default function ArtifactPanel({
               onClick={() => onViewChange("artifacts")}
             >
               <HarnessIcon name="artifact" size={14} />
-              <span>产物</span>
+              <span>{chatT("产物", "Artifacts")}</span>
               <small>{count}</small>
             </button>
             <button
@@ -463,12 +464,12 @@ export default function ArtifactPanel({
               disabled={!workspaceRunId}
               title={
                 workspaceRunId
-                  ? "查看本次会话写入工作区的改动"
-                  : "本次会话还没有工作区"
+                  ? chatT("查看本次会话写入工作区的改动", "View workspace changes from this conversation")
+                  : chatT("本次会话还没有工作区", "This conversation has no workspace yet")
               }
             >
               <HarnessIcon name="edit" size={14} />
-              <span>改动</span>
+              <span>{chatT("改动", "Changes")}</span>
               <small>{workspaceChanges?.files?.length || 0}</small>
             </button>
             <button
@@ -480,12 +481,12 @@ export default function ArtifactPanel({
               disabled={!workspaceRunId}
               title={
                 workspaceRunId
-                  ? "实时查看并操作 Agent 正在用的浏览器"
-                  : "本次会话还没有工作区"
+                  ? chatT("实时查看并操作 Agent 正在用的浏览器", "View and interact with the Agent's browser in real time")
+                  : chatT("本次会话还没有工作区", "This conversation has no workspace yet")
               }
             >
               <HarnessIcon name="stage-browser" size={14} />
-              <span>浏览器</span>
+              <span>{chatT("浏览器", "Browser")}</span>
             </button>
             <button
               type="button"
@@ -496,8 +497,8 @@ export default function ArtifactPanel({
               disabled={!workspaceRunId}
               title={
                 workspaceRunId
-                  ? "在 VS Code 里浏览、编辑本次会话的工作区"
-                  : "本次会话还没有工作区"
+                  ? chatT("在 VS Code 里浏览、编辑本次会话的工作区", "Browse and edit this conversation's workspace in VS Code")
+                  : chatT("本次会话还没有工作区", "This conversation has no workspace yet")
               }
             >
               <HarnessIcon name="stage-ide" size={14} />
@@ -509,14 +510,15 @@ export default function ArtifactPanel({
               <button
                 type="button"
                 className="artifact-panel-back-to-chat"
-                aria-label="返回聊天"
+                data-back-to-chat=""
+                aria-label={chatT("返回聊天", "Back to chat")}
                 onClick={onClose}
               >
                 <HarnessIcon name="arrow-left" size={16} />
-                <span>返回聊天</span>
+                <span>{chatT("返回聊天", "Back to chat")}</span>
               </button>
             ) : (
-              <IconButton label="关闭产物侧栏" onClick={onClose}>
+              <IconButton label={chatT("关闭产物侧栏", "Close artifact sidebar")} onClick={onClose}>
                 <X size={16} />
               </IconButton>
             )}
@@ -530,7 +532,7 @@ export default function ArtifactPanel({
               onClick={() => (nodeId ? setNodeId(null) : setSelected(null))}
             >
               <ChevronLeft size={14} />
-              <span>{nodeId ? "返回流程节点" : "返回产物列表"}</span>
+              <span>{nodeId ? chatT("返回流程节点", "Back to LOOP steps") : chatT("返回产物列表", "Back to artifact list")}</span>
             </button>
             {nodeId ? <span className="artifact-node-title">{nodeDefinition?.name || nodeId}</span> : null}
             {selectedAgent ? (
@@ -559,8 +561,8 @@ export default function ArtifactPanel({
               <input
                 ref={searchInput}
                 type="search"
-                aria-label="搜索产物"
-                placeholder="搜索产物"
+                aria-label={chatT("搜索产物", "Search artifacts")}
+                placeholder={chatT("搜索产物", "Search artifacts")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
@@ -573,7 +575,7 @@ export default function ArtifactPanel({
               />
               {search ? (
                 <IconButton
-                  label="清空产物搜索"
+                  label={chatT("清空产物搜索", "Clear artifact search")}
                   onClick={() => {
                     setSearch("");
                     searchInput.current?.focus();
@@ -585,8 +587,7 @@ export default function ArtifactPanel({
             </label>
             {query ? (
               <span className="artifact-search-count" role="status">
-                {matchCount} 项
-              </span>
+                {matchCount}{chatT(" 项", " items")}</span>
             ) : null}
           </div>
         ) : null}
@@ -606,7 +607,7 @@ export default function ArtifactPanel({
             ) : (
               <div className="agent-browser-empty" role="status">
                 <HarnessIcon name="stage-ide" size={28} />
-                <p>本次会话还没有工作区。让助手打开工作区后，可以在这里用 VS Code 浏览和编辑它的代码。</p>
+                <p>{chatT("本次会话还没有工作区。让助手打开工作区后，可以在这里用 VS Code 浏览和编辑它的代码。", "This conversation has no workspace yet. Ask the assistant to open one, then browse and edit its code here with VS Code.")}</p>
               </div>
             )}
           </div>
@@ -632,7 +633,7 @@ export default function ArtifactPanel({
             ) : (
               <div className="agent-browser-empty" role="status">
                 <HarnessIcon name="stage-browser" size={28} />
-                <p>本次会话还没有工作区。让助手打开工作区或网页后，可以在这里实时查看和操作它用的浏览器。</p>
+                <p>{chatT("本次会话还没有工作区。让助手打开工作区或网页后，可以在这里实时查看和操作它用的浏览器。", "This conversation has no workspace yet. Ask the assistant to open a workspace or web page to view and interact with its browser here.")}</p>
               </div>
             )}
           </div>
@@ -660,7 +661,7 @@ export default function ArtifactPanel({
           ) : selected?.kind === "subagent" ? (
             <div className="artifact-panel-empty" role="status">
               <HarnessIcon name="user" size={28} />
-              <p>这个子 Agent 的记录已不在当前对话里。</p>
+              <p>{chatT("这个子 Agent 的记录已不在当前对话里。", "This subagent's record is no longer in the current conversation.")}</p>
             </div>
           ) : selected ? (
             <div className="artifact-panel-preview">
@@ -709,25 +710,25 @@ export default function ArtifactPanel({
             <>
               {visibleMergeRequests.length ? (
                 <section className="artifact-section">
-                  <h3>合并请求</h3>
+                  <h3>{chatT("合并请求", "Merge request")}</h3>
                   {visibleMergeRequests.map(row)}
                 </section>
               ) : null}
               {visibleItems.length ? (
                 <section className="artifact-section">
-                  <h3>文件</h3>
+                  <h3>{chatT("文件", "Files")}</h3>
                   {visibleItems.map(row)}
                 </section>
               ) : null}
               {visibleDefinitions.length ? (
                 <section className="artifact-section">
-                  <h3>LOOP 与角色</h3>
+                  <h3>{chatT("LOOP 与角色", "LOOPs and roles")}</h3>
                   {visibleDefinitions.map(row)}
                 </section>
               ) : null}
               {visibleRuns.length ? (
                 <section className="artifact-section">
-                  <h3>LOOP 运行</h3>
+                  <h3>{chatT("LOOP 运行", "LOOP run")}</h3>
                   {visibleRuns.map((run) => (
                     <button
                       type="button"
@@ -747,7 +748,7 @@ export default function ArtifactPanel({
                       </span>
                       <span className="artifact-file-copy">
                         <strong>
-                          {run.workflowSnapshot?.name || "LOOP 运行"}
+                          {run.workflowSnapshot?.name || chatT("LOOP 运行", "LOOP run")}
                         </strong>
                         <small>
                           <i
@@ -759,8 +760,7 @@ export default function ArtifactPanel({
                               (item) => item.status === "succeeded",
                             ).length
                           }
-                          /{run.workflowSnapshot?.nodes?.length || 0} 节点
-                        </small>
+                          /{run.workflowSnapshot?.nodes?.length || 0}{chatT(" 节点", " Step")}</small>
                       </span>
                       <ChevronRight className="artifact-row-action" size={13} />
                     </button>
@@ -769,7 +769,7 @@ export default function ArtifactPanel({
               ) : null}
               {visibleSubagents.length ? (
                 <section className="artifact-section">
-                  <h3>子 Agent</h3>
+                  <h3>{chatT("子 Agent", "Subagent")}</h3>
                   {visibleSubagents.map((agent) => {
                     const status = subagentStatus(agent, live);
                     const count = agent.dispatches.length;
@@ -815,14 +815,14 @@ export default function ArtifactPanel({
               ) : null}
               {visibleOperations.length ? (
                 <section className="artifact-section">
-                  <h3>待确认操作</h3>
+                  <h3>{chatT("待确认操作", "Actions awaiting confirmation")}</h3>
                   {visibleOperations.map(row)}
                 </section>
               ) : null}
               {!matchCount ? (
                 <div className="artifact-panel-empty" role="status">
                   <HarnessIcon name="artifact" size={28} />
-                  <p>{query ? "没有匹配的产物。" : "此会话还没有产物。"}</p>
+                  <p>{query ? chatT("没有匹配的产物。", "No matching artifacts.") : chatT("此会话还没有产物。", "This conversation has no artifacts yet.")}</p>
                 </div>
               ) : null}
             </>

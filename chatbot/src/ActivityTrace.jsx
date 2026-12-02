@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import {
@@ -147,14 +148,13 @@ function Step({ step, live, interrupted, waitingItems = [] }) {
                 {badge}
               </span>
             ) : null}
-            {step.failed ? <AlertCircle size={13} aria-label="失败" /> : null}
+            {step.failed ? <AlertCircle size={13} aria-label={chatT("失败", "Failed")} /> : null}
             <ChevronRight className="execution-item-chevron" size={13} />
           </summary>
           {expanded ? (
             <div className="execution-item-expanded">
               {duration !== null ? (
-                <small className="execution-duration">
-                  耗时 {formatElapsed(duration)}
+                <small className="execution-duration">{chatT("耗时 ", "Duration ")}{formatElapsed(duration)}
                 </small>
               ) : null}
               {step.kind === "thinking" && step.text ? (
@@ -169,7 +169,7 @@ function Step({ step, live, interrupted, waitingItems = [] }) {
                     <div className="execution-tool-name">{step.tool}</div>
                   ) : null}
                   <pre className="execution-detail">
-                    {step.detail || step.text || "未返回更多详情"}
+                    {step.detail || step.text || chatT("未返回更多详情", "No further details returned")}
                   </pre>
                   {step.output ? (
                     <pre className="execution-detail execution-output">
@@ -195,7 +195,7 @@ function Step({ step, live, interrupted, waitingItems = [] }) {
 export function SubagentProcess({ step, live = false, interrupted = false }) {
   const blocks = processBlocks(step.children || [], { live });
   if (!blocks.length)
-    return <p className="execution-empty">子 Agent 还没有产生过程。</p>;
+    return <p className="execution-empty">{chatT("子 Agent 还没有产生过程。", "The subagent has not recorded any activity yet.")}</p>;
   return (
     <div className="execution-subagent">
       <Narration blocks={blocks} live={live} interrupted={interrupted} expandAll={!live} />
@@ -309,8 +309,7 @@ function ActivityGroup({ block, live, interrupted, expandAll, badges }) {
           </span>
           {failed.length ? (
             <span className="execution-group-failed-count">
-              {failed.length} 步失败
-            </span>
+              {failed.length}{chatT(" 步失败", " steps failed")}</span>
           ) : null}
           <ChevronRight className="execution-group-chevron" size={13} />
         </summary>
@@ -368,9 +367,9 @@ export function DeferredActivity({ sessionId, index, activityRef, loadActivity }
   }, [sessionId, index, activityRef, loadActivity, attempt]);
   return error ? (
     <p role="alert" className="execution-empty">
-      {error} <button type="button" onClick={() => setAttempt(n => n + 1)}>重试</button>
+      {error} <button type="button" onClick={() => setAttempt(n => n + 1)}>{chatT("重试", "Retry")}</button>
     </p>
-  ) : <p role="status" className="execution-empty">正在读取执行过程…</p>;
+  ) : <p role="status" className="execution-empty">{chatT("正在读取执行过程…", "Loading execution activity…")}</p>;
 }
 
 export function ReplyTimeline({
@@ -444,7 +443,7 @@ export default function ActivityTrace({
   const elapsed = seconds !== null ? ` ${formatElapsed(seconds)}` : "";
   const blocks = narration || traceBlocks(steps, { live });
   const divider = (
-    <span className="reply-divider" role="separator" aria-label="回复正文分隔线" />
+    <span className="reply-divider" role="separator" aria-label={chatT("回复正文分隔线", "Reply content divider")} />
   );
   if (live) {
     const status = steps.filter((step) => step.kind === "status").at(-1)?.text;
@@ -464,7 +463,7 @@ export default function ActivityTrace({
           <span className="live-elapsed">{waitingTitle}</span>
         </div>
         {divider}
-        <div className="execution-body" aria-label="执行过程">
+        <div className="execution-body" aria-label={chatT("执行过程", "Progress")}>
           {blocks.length ? (
             <>
               <Narration
@@ -484,7 +483,7 @@ export default function ActivityTrace({
                     motion="idle"
                     aria-hidden="true"
                   />
-                  <span>待审批：{item.summary || "外部写入"}</span>
+                  <span>{chatT("待审批：", "Awaiting approval:")}{item.summary || chatT("外部写入", "External write")}</span>
                 </div>
               ))}
             </>
@@ -503,7 +502,7 @@ export default function ActivityTrace({
             <span className="execution-current" data-kind="status">
               <LoaderCircle size={15} strokeWidth={1.7} aria-hidden="true" />
               <span className="execution-current-text">
-                {status || "正在处理…"}
+                {status || chatT("正在处理…", "Processing…")}
               </span>
             </span>
           )}
@@ -521,13 +520,13 @@ export default function ActivityTrace({
     >
       <summary>
         <span className="execution-summary-row">
-          <span className="execution-total">已处理{elapsed}</span>
+          <span className="execution-total">{chatT("已处理", "Handled")}{elapsed}</span>
           <ChevronRight className="execution-chevron" size={14} />
         </span>
         {divider}
       </summary>
       {expanded ? (
-        <div className="execution-body" aria-label="执行过程">
+        <div className="execution-body" aria-label={chatT("执行过程", "Progress")}>
           {deferredActivity ? <DeferredActivity {...deferredActivity} /> : blocks.length ? (
             <Narration
               blocks={blocks}
@@ -537,7 +536,7 @@ export default function ActivityTrace({
               citationProps={citationProps}
             />
           ) : (
-            <p className="execution-empty">这条历史回复未保存执行过程。</p>
+            <p className="execution-empty">{chatT("这条历史回复未保存执行过程。", "No execution activity was saved for this historical reply.")}</p>
           )}
         </div>
       ) : null}

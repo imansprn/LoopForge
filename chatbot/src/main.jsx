@@ -1,3 +1,4 @@
+import { applyChatLanguage, chatT } from "./i18n.js";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
@@ -22,15 +23,16 @@ class Boundary extends React.Component {
   render() {
     return this.state.error ? (
       <div className="fatal-error">
-        <h1>工作台暂时无法打开</h1>
+        <h1>{chatT("工作台暂时无法打开", "The workspace cannot be opened right now")}</h1>
         <p>{this.state.error.message}</p>
-        <button onClick={() => location.reload()}>重新加载</button>
+        <button onClick={() => location.reload()}>{chatT("重新加载", "Reload")}</button>
       </div>
     ) : (
       this.props.children
     );
   }
 }
+applyChatLanguage();
 createRoot(document.getElementById("root")).render(
   <Boundary>
     {isDesignerSurface(location.search) ? <SopDesigner /> : <App />}

@@ -233,7 +233,7 @@
     if (next !== node.nodeValue) node.nodeValue = next;
   }
   function translateAttrs(el) {
-    if (el.closest && el.closest(SKIP_SEL)) return;
+    if (el.closest && el.closest(SKIP_SEL) && !el.hasAttribute("data-i18n-ui-attrs")) return;
     for (const name of ATTRS) {
       const value = el.getAttribute && el.getAttribute(name);
       if (value && HAN.test(value)) {
@@ -246,7 +246,7 @@
   function walk(node) {
     if (node.nodeType === 3) return translateText(node);
     if (node.nodeType !== 1) return;
-    if (skipped(node)) { if (node.tagName === 'TEXTAREA') translateAttrs(node); return; }
+    if (skipped(node)) { if (node.tagName === 'TEXTAREA' || node.hasAttribute('data-i18n-ui-attrs')) translateAttrs(node); return; }
     translateAttrs(node);
     for (const child of [...node.childNodes]) walk(child);
   }

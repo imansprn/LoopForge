@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, write, sessionPath, newId, mergeEvents, restoreStream, parseReply } from "./api.js";
 import { RichContent } from "./RichContent";
@@ -57,14 +58,10 @@ function DraftNote({ draft, onPlace, onConfigureRole }) {
         </ul>
       ) : null}
       {onConfigureRole ? (
-        <button type="button" className="sop-designer-place" onClick={() => onConfigureRole(draft)}>
-          配置并创建角色
-        </button>
+        <button type="button" className="sop-designer-place" onClick={() => onConfigureRole(draft)}>{chatT("配置并创建角色", "Configure and create role")}</button>
       ) : null}
       {onPlace ? (
-        <button type="button" className="sop-designer-place" onClick={() => onPlace(draft)}>
-          重新放到画布
-        </button>
+        <button type="button" className="sop-designer-place" onClick={() => onPlace(draft)}>{chatT("重新放到画布", "Place back on canvas")}</button>
       ) : null}
     </div>
   );
@@ -378,11 +375,11 @@ export default function SopDesigner({ search = location.search, canvas = window.
       <div className="sop-designer-scroll" ref={scroll}>
         {!messages.length && !running ? (
           <div className="sop-designer-intro">
-            <h3>您好，我是 <em>AI 编排助手</em></h3>
-            <p>描述要创建的流程，或指出现有流程中需要调整的步骤。</p>
+            <h3>{chatT("您好，我是 ", "Hello, I am ")}<em>{chatT("AI 编排助手", "AI flow assistant")}</em></h3>
+            <p>{chatT("描述要创建的流程，或指出现有流程中需要调整的步骤。", "Describe the workflow to create, or the steps to adjust in an existing workflow.")}</p>
             <div className="sop-designer-suggest-head">
-              <span>可以试试这些场景：</span>
-              <button type="button" onClick={() => setPage((n) => n + 1)}>换一批</button>
+              <span>{chatT("可以试试这些场景：", "Try one of these:")}</span>
+              <button type="button" onClick={() => setPage((n) => n + 1)}>{chatT("换一批", "Shuffle")}</button>
             </div>
             <div className="sop-designer-suggest">
               {scenarioPage(page).map(([label, prompt]) => (
@@ -422,8 +419,8 @@ export default function SopDesigner({ search = location.search, canvas = window.
             ref={input}
             rows={3}
             maxLength={2000}
-            aria-label="描述要编排的流程"
-            placeholder={messages.length ? "直接说要改哪里，例如：在实现后面加一个人工评审" : "告诉我你的目标，我来搞定…"}
+            aria-label={chatT("描述要编排的流程", "Describe the workflow to draft")}
+            placeholder={messages.length ? chatT("直接说要改哪里，例如：在实现后面加一个人工评审", "Describe the change directly, e.g. add a human review after implementation") : chatT("告诉我你的目标，我来搞定…", "Tell me your goal and I'll handle it…")}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -454,7 +451,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
             <ModelPicker
               models={models}
               value={model}
-              label={models.find((m) => m.id === model)?.name || "模型"}
+              label={models.find((m) => m.id === model)?.name || chatT("模型", "Model")}
               open={menu === "model"}
               onOpenChange={(open) => setMenu(open && !busy ? "model" : null)}
               onSelect={(id) => {
@@ -465,17 +462,17 @@ export default function SopDesigner({ search = location.search, canvas = window.
             />
             <span className="toolbar-spacer" />
             {running ? (
-              <button type="button" className="send-button stop" aria-label="停止生成" disabled={generation.cancelRequested} onClick={stop}>
+              <button type="button" className="send-button stop" aria-label={chatT("停止生成", "Stop generation")} disabled={generation.cancelRequested} onClick={stop}>
                 <HarnessIcon name="chat-stop" size={14} />
               </button>
             ) : (
-              <button type="submit" className="send-button" aria-label="发送编排要求" disabled={busy || !text.trim() || !modelAvailable}>
+              <button type="submit" className="send-button" aria-label={chatT("发送编排要求", "Send orchestration request")} disabled={busy || !text.trim() || !modelAvailable}>
                 <HarnessIcon name="chat-send" size={20} />
               </button>
             )}
           </footer>
         </div>
-        <small>{catalog.engines?.length && !engineList.length ? "请先在个人配置中添加可用的执行器和模型" : "仅生成草稿，确认后在画布上保存 · 切换 CLI 会开启新对话，画布保留"}</small>
+        <small>{catalog.engines?.length && !engineList.length ? chatT("请先在个人配置中添加可用的执行器和模型", "Add an available executor and model in personal settings first") : chatT("仅生成草稿，确认后在画布上保存 · 切换 CLI 会开启新对话，画布保留", "Draft only; save on the canvas after confirmation · Switching CLI starts a new chat and preserves the canvas")}</small>
       </form>
     </div>
   );

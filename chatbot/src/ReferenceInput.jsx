@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, {
   forwardRef,
   useImperativeHandle,
@@ -129,7 +130,7 @@ export default forwardRef(function ReferenceInput(
               {!referencesReadOnly ? (
                 <button
                   type="button"
-                  aria-label={`移除引用 ${asset.name || asset.id}`}
+                  aria-label={chatT(`移除引用 ${asset.name || asset.id}`, `Remove reference ${asset.name || asset.id}`)}
                   onClick={() => {
                     onChange({
                       text: textareaProps.readOnly

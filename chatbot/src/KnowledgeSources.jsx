@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import { buildKnowledgeSummary } from "./knowledge-citations.js";
@@ -124,9 +125,7 @@ export default function KnowledgeSources({
           <HarnessIcon name="layers" size={13} interactive={false} />
           <span>{title}</span>
         </span>
-        <span className="knowledge-sources-counts">
-          实际使用 {usedDocs.length} 篇 · 检索读取 {referencedDocs.length} 篇
-        </span>
+        <span className="knowledge-sources-counts">{chatT("实际使用 ", "Actually used ")}{usedDocs.length}{chatT(" 篇 · 检索读取 ", " documents · retrieved ")}{referencedDocs.length}{chatT(" 篇", " documents")}</span>
       </button>
 
       {open ? (
@@ -166,9 +165,7 @@ export default function KnowledgeSources({
                         ) : null}
                       </span>
                       {doc.readFull ? (
-                        <span className="knowledge-doc-tag is-read">
-                          已读正文
-                        </span>
+                        <span className="knowledge-doc-tag is-read">{chatT("已读正文", "Full doc read")}</span>
                       ) : null}
                     </li>
                   );
@@ -188,8 +185,7 @@ export default function KnowledgeSources({
 
           {referencedDocs.length > 0 ? (
             <div className="knowledge-sources-group">
-              <div className="knowledge-sources-label">
-                本轮检索/读取文档（{referencedDocs.length}）
+              <div className="knowledge-sources-label">{chatT("本轮检索/读取文档（", "Documents retrieved/read in this reply (")}{referencedDocs.length}）
               </div>
               <ul className="knowledge-doc-list">
                 {visibleRefs.map((doc) => {
@@ -226,14 +222,14 @@ export default function KnowledgeSources({
                   className="knowledge-sources-more"
                   onClick={() => setExpandedRefs((v) => !v)}
                 >
-                  {expandedRefs ? "收起" : `展开其余 ${hiddenCount} 篇`}
+                  {expandedRefs ? chatT("收起", "Collapse") : `展开其余 ${hiddenCount} 篇`}
                 </button>
               ) : null}
             </div>
           ) : null}
 
           <details className="knowledge-reads knowledge-reads-trace">
-            <summary>检索调用明细 · {knowledgeReads.length}</summary>
+            <summary>{chatT("检索调用明细 · ", "Retrieval call details · ")}{knowledgeReads.length}</summary>
             {knowledgeReads.map((read) => {
               const citedEvs = (read.evidences || []).filter((ev) => ev.cited);
               const evText = citedEvs.length

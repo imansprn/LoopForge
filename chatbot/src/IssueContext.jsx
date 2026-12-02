@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import { api } from "./api";
@@ -119,15 +120,15 @@ export default function IssueContext({
             className="context-pill issue-context"
             title={
               chat.session?.shared
-                ? "需求由当前运行关联"
-                : "关联当前会话的主需求；其他 @引用只作用于当前消息"
+                ? chatT("需求由当前运行关联", "Requirement linked by the current run")
+                : chatT("关联当前会话的主需求；其他 @引用只作用于当前消息", "Link the main requirement for this conversation; other @references apply only to the current message")
             }
             disabled={unavailable}
             onClick={() => setInternalOpen(true)}
           >
             <HarnessIcon name="doc" size={14} />
             <span>
-              {chat.issueId ? issue?.title || chat.issueId : "关联需求"}
+              {chat.issueId ? issue?.title || chat.issueId : chatT("关联需求", "Linked requirements")}
             </span>
           </button>
           {chat.issueId ? (
@@ -136,8 +137,8 @@ export default function IssueContext({
               href={issueHref(chat.issueId, chat.projectId)}
               target="_blank"
               rel="noreferrer"
-              title="打开关联需求"
-              aria-label="打开关联需求"
+              title={chatT("打开关联需求", "Open linked requirement")}
+              aria-label={chatT("打开关联需求", "Open linked requirement")}
             >
               <HarnessIcon name="preview-expand" size={13} />
             </a>
@@ -145,15 +146,11 @@ export default function IssueContext({
         </>
       ) : null}
       {open ? (
-        <Dialog title="会话主需求" onClose={close}>
+        <Dialog title={chatT("会话主需求", "Main conversation requirement")} onClose={close}>
           <div className="issue-selector">
-            <p>
-              选择此会话持续讨论的主需求。关联后每轮读取最新内容，会话的可见范围不变。
-            </p>
+            <p>{chatT("选择此会话持续讨论的主需求。关联后每轮读取最新内容，会话的可见范围不变。", "Choose the main requirement for this conversation. Each reply reads its latest content; conversation visibility is unchanged.")}</p>
             {chat.issueId ? (
-              <p>
-                已关联：
-                <a
+              <p>{chatT("已关联：", "Linked:")}<a
                   href={issueHref(chat.issueId, chat.projectId)}
                   target="_blank"
                   rel="noreferrer"
@@ -164,8 +161,8 @@ export default function IssueContext({
             ) : null}
             <input
               autoFocus
-              aria-label="搜索关联需求"
-              placeholder="搜索当前项目的需求…"
+              aria-label={chatT("搜索关联需求", "Search linked requirements")}
+              placeholder={chatT("搜索当前项目的需求…", "Search requirements in this project…")}
               value={query}
               disabled={unavailable || saving}
               onChange={(e) => setQuery(e.target.value)}
@@ -176,9 +173,7 @@ export default function IssueContext({
                 className="quiet-button"
                 disabled={unavailable || saving}
                 onClick={() => choose("")}
-              >
-                解除关联
-              </button>
+              >{chatT("解除关联", "Unlink")}</button>
             ) : null}
             <div className="issue-options">
               {rows.map((row) => (
@@ -194,13 +189,13 @@ export default function IssueContext({
                     {row.name}
                     <small>{row.id}</small>
                   </span>
-                  {chat.issueId === row.id ? "已关联" : ""}
+                  {chat.issueId === row.id ? chatT("已关联", "Linked") : ""}
                 </button>
               ))}
             </div>
-            {loading ? <p role="status">正在查找…</p> : null}
+            {loading ? <p role="status">{chatT("正在查找…", "Searching…")}</p> : null}
             {!loading && !rows.length && !error ? (
-              <p>没有匹配的需求；可先在聊天中创建或导入。</p>
+              <p>{chatT("没有匹配的需求；可先在聊天中创建或导入。", "No matching requirements. Create or import one in chat first.")}</p>
             ) : null}
             {error ? <p role="alert">{error}</p> : null}
             {next ? (
@@ -208,9 +203,7 @@ export default function IssueContext({
                 className="quiet-button"
                 disabled={loading || unavailable || saving}
                 onClick={more}
-              >
-                加载更多
-              </button>
+              >{chatT("加载更多", "Load more")}</button>
             ) : null}
           </div>
         </Dialog>

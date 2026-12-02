@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import HarnessIcon from "./HarnessIcon";
 import { IconButton } from "./ui";
 
@@ -25,17 +26,17 @@ export default function QueuedMessages({
   return (
     <section
       className={`queued-messages${held ? " is-held" : ""}`}
-      aria-label="排队中的消息"
+      aria-label={chatT("排队中的消息", "Queued messages")}
     >
       {held && items.length > 0 && !readOnly ? (
         <div className="queued-messages-note" role="status">
-          <span>已暂停自动发送</span>
+          <span>{chatT("已暂停自动发送", "Automatic sending paused")}</span>
           <button
             type="button"
             className="queued-messages-resume"
             onClick={onResume}
           >
-            {busy ? "结束后继续发送" : "继续发送"}
+            {busy ? chatT("结束后继续发送", "Continue sending after this reply") : chatT("继续发送", "Resume sending")}
           </button>
         </div>
       ) : null}
@@ -50,9 +51,9 @@ export default function QueuedMessages({
               aria-hidden="true"
             />
             <span className="queued-message-text" title={steering.text}>
-              {steering.text || "图片与文件"}
+              {steering.text || chatT("图片与文件", "Images and files")}
             </span>
-            <span className="queued-message-state">正在引导</span>
+            <span className="queued-message-state">{chatT("正在引导", "Steering")}</span>
           </li>
         ) : null}
         {items.map((item) => {
@@ -68,7 +69,7 @@ export default function QueuedMessages({
                 aria-hidden="true"
               />
               <span className="queued-message-text" title={item.text}>
-                {item.text || "图片与文件"}
+                {item.text || chatT("图片与文件", "Images and files")}
               </span>
               {extra ? (
                 <span className="queued-message-extra">
@@ -89,14 +90,14 @@ export default function QueuedMessages({
                     <span>{steerLabel}</span>
                   </button>
                   <IconButton
-                    label="编辑消息"
+                    label={chatT("编辑消息", "Edit message")}
                     className="queued-message-action"
                     onClick={() => onEdit?.(item)}
                   >
                     <HarnessIcon name="edit" size={14} />
                   </IconButton>
                   <IconButton
-                    label="删除"
+                    label={chatT("删除", "Delete")}
                     className="queued-message-action"
                     onClick={() => onRemove?.(item.id)}
                   >

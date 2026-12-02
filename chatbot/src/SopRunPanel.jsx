@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import SlidingTabs from "./SlidingTabs";
@@ -69,7 +70,7 @@ function NodeArtifact({ run, artifact, onPreview }) {
         className="node-artifact-open"
         onClick={() => onPreview(file)}
         onDoubleClick={image ? () => setZoom(true) : undefined}
-        title={image ? "单击预览，双击查看大图" : undefined}
+        title={image ? chatT("单击预览，双击查看大图", "Click to preview; double-click to enlarge") : undefined}
         aria-label={`预览 ${file.name}`}
       >
         {image ? <img src={file.url} alt={file.name} loading="lazy" /> : null}
@@ -78,7 +79,7 @@ function NodeArtifact({ run, artifact, onPreview }) {
           <span>
             <strong>{file.name}</strong>
             <small>
-              {image ? "图片" : "文件"}
+              {image ? chatT("图片", "Image") : chatT("文件", "Files")}
               {file.size
                 ? ` · ${file.size < 1024 ? `${file.size} B` : `${Math.ceil(file.size / 1024)} KB`}`
                 : ""}
@@ -256,7 +257,7 @@ function NodeConversation({ run, node, definition, onPreview }) {
       {opening || handoffs.length ? (
         <article
           className="node-message node-message-user"
-          aria-label="收到的消息"
+          aria-label={chatT("收到的消息", "Received message")}
         >
           {opening ? <RichContent message={opening} /> : null}
           {handoffs.map((source) => (
@@ -288,7 +289,7 @@ function NodeConversation({ run, node, definition, onPreview }) {
         ) : item.type === "reply" ? (
           <article
             className="node-message node-message-assistant node-result"
-            aria-label="节点回复"
+            aria-label={chatT("节点回复", "Step reply")}
             key={item.key}
           >
             <RichContent
@@ -325,26 +326,26 @@ function NodeConversation({ run, node, definition, onPreview }) {
           disabled={loading}
           onClick={() => void loadRef.current?.()}
         >
-          {loading ? "正在读取完整会话…" : "加载更多执行记录"}
+          {loading ? chatT("正在读取完整会话…", "Loading full conversation…") : chatT("加载更多执行记录", "Load more execution records")}
         </button>
       ) : null}
       {definition?.type === "approval" && node.status !== "pending" ? (
         <article
           className="node-message node-message-assistant node-approval-reason"
-          aria-label="人工门禁说明"
+          aria-label={chatT("人工门禁说明", "Human approval instructions")}
         >
           <strong>
             {node.status === "waiting_approval"
-              ? "为什么需要人工确认"
-              : "人工门禁"}
+              ? chatT("为什么需要人工确认", "Why approval is needed")
+              : chatT("人工门禁", "Human gate")}
           </strong>
           <p>{approvalWaitReason(run, node.nodeId || definition.id)}</p>
         </article>
       ) : !items.length && !loading ? (
         <p className="muted">
           {node.status === "pending"
-            ? "节点尚未开始。"
-            : "暂无可读取的执行记录。"}
+            ? chatT("节点尚未开始。", "This step has not started.")
+            : chatT("暂无可读取的执行记录。", "No execution records available.")}
         </p>
       ) : null}
       {nodeReads.length > 0 ? (
@@ -403,15 +404,13 @@ export default function SopRunPanel({
   return (
     <Container
       className={`${embedded ? "sop-run-embedded" : "side-panel"} sop-run-panel ${nodeId ? "node-conversation-view" : ""}`}
-      aria-label="LOOP 运行过程"
+      aria-label={chatT("LOOP 运行过程", "LOOP execution activity")}
     >
       {!embedded ? (
         <header className="sop-panel-header">
           <span>
-            <GitBranch size={16} />
-            LOOP 运行
-          </span>
-          <IconButton label="关闭运行侧边栏" onClick={onClose}>
+            <GitBranch size={16} />{chatT("LOOP 运行", "LOOP run")}</span>
+          <IconButton label={chatT("关闭运行侧边栏", "Close run sidebar")} onClick={onClose}>
             <X size={16} />
           </IconButton>
         </header>
@@ -419,7 +418,7 @@ export default function SopRunPanel({
       <div className="sop-panel-scroll">
         {runs.length > 1 ? (
           <HarnessSelect
-            ariaLabel="选择会话关联运行"
+            ariaLabel={chatT("选择会话关联运行", "Choose a linked conversation run")}
             value={run.id}
             onChange={(e) => setRunId(e.target.value)}
             options={runs.map((r) => ({ value: r.id, label: r.workflowSnapshot?.name || r.id }))}
@@ -432,8 +431,7 @@ export default function SopRunPanel({
               {runStatus[run.status] || run.status}
             </span>
             <small>
-              {completed} / {nodes.length} 个节点已完成
-            </small>
+              {completed} / {nodes.length}{chatT(" 个节点已完成", " steps complete")}</small>
             <div className="sop-progress">
               <i
                 style={{
@@ -447,7 +445,7 @@ export default function SopRunPanel({
           <>
             <button className="back-link" onClick={() => setArtifact(null)}>
               <ChevronLeft size={14} />
-              {tab === "conversation" ? "返回会话" : "返回节点产物"}
+              {tab === "conversation" ? chatT("返回会话", "Back to conversation") : chatT("返回节点产物", "Back to step artifacts")}
             </button>
             <ArtifactPreview
               artifact={artifact}
@@ -459,26 +457,21 @@ export default function SopRunPanel({
           <>
             {!embedded ? (
               <button className="back-link" onClick={() => setNodeId(null)}>
-                <ChevronLeft size={14} />
-                全部流程节点
-              </button>
+                <ChevronLeft size={14} />{chatT("全部流程节点", "All workflow steps")}</button>
             ) : null}
-            <SlidingTabs className="node-tabs" aria-label="节点详情">
+            <SlidingTabs className="node-tabs" aria-label={chatT("节点详情", "Step details")}>
               <button
                 role="tab"
                 aria-selected={tab === "conversation"}
                 onClick={() => setTab("conversation")}
               >
-                <MessageSquare size={14} />
-                会话过程
-              </button>
+                <MessageSquare size={14} />{chatT("会话过程", "Conversation activity")}</button>
               <button
                 role="tab"
                 aria-selected={tab === "artifacts"}
                 onClick={() => setTab("artifacts")}
               >
-                <FileText size={14} />
-                产物 {artifacts.length || ""}
+                <FileText size={14} />{chatT("产物 ", "Artifacts ")}{artifacts.length || ""}
               </button>
             </SlidingTabs>
             {tab === "conversation" ? (
@@ -500,15 +493,13 @@ export default function SopRunPanel({
                     <FileText size={17} />
                     <span>
                       <strong>{a.path || a.name}</strong>
-                      <small>
-                        第 {a.attempt} 次执行 · {a.size} 字节
-                      </small>
+                      <small>{chatT("第 ", "attempt ")}{a.attempt}{chatT(" 次执行 · ", " runs · ")}{a.size}{chatT(" 字节", " bytes")}</small>
                     </span>
                     <ChevronRight size={14} />
                   </button>
                 ))}
                 {!artifacts.length ? (
-                  <p className="muted">这个节点尚未生成产物。</p>
+                  <p className="muted">{chatT("这个节点尚未生成产物。", "This step has not produced artifacts yet.")}</p>
                 ) : null}
               </div>
             )}

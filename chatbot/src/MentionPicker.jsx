@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, {
   forwardRef,
   useEffect,
@@ -312,7 +313,7 @@ export default forwardRef(function MentionPicker(
       className="mention-picker"
       ref={root}
       role="dialog"
-      aria-label="引用平台对象"
+      aria-label={chatT("引用平台对象", "Reference platform objects")}
       aria-hidden={!open || undefined}
       inert={!open}
       data-phase={presence.phase}
@@ -321,18 +322,16 @@ export default forwardRef(function MentionPicker(
       <header>
         <HarnessIcon name="search" size={16} />
         <input
-          aria-label="搜索引用对象"
+          aria-label={chatT("搜索引用对象", "Search references")}
           placeholder={
             type
               ? `搜索${referenceTypes.find((x) => x.type === type)?.label}…`
-              : "搜索所有对象…"
+              : chatT("搜索所有对象…", "Search everything…")
           }
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <button type="button" onClick={() => { onClose(); if (onRestoreFocus) onRestoreFocus(); else editor.current?.focus({ preventScroll: true }); }} className="mention-close">
-          关闭
-        </button>
+        <button type="button" onClick={() => { onClose(); if (onRestoreFocus) onRestoreFocus(); else editor.current?.focus({ preventScroll: true }); }} className="mention-close">{chatT("关闭", "Close")}</button>
       </header>
       {onManageIssue && (type === "issue" || issueId) ? (
         <button
@@ -343,14 +342,14 @@ export default forwardRef(function MentionPicker(
           aria-haspopup="dialog"
         >
           <HarnessIcon name="doc" size={16} />
-          <span>会话主需求</span>
+          <span>{chatT("会话主需求", "Main conversation requirement")}</span>
           <small>
-            {issueId ? `已关联 · ${currentIssue?.name || issueId}` : "未关联"}
+            {issueId ? `已关联 · ${currentIssue?.name || issueId}` : chatT("未关联", "Not linked")}
           </small>
           <HarnessIcon name="chevron-right" size={14} />
         </button>
       ) : null}
-      <div role="listbox" aria-label="平台对象" className="mention-options">
+      <div role="listbox" aria-label={chatT("平台对象", "Platform objects")} className="mention-options">
         {options.map((option, index) => {
           const icon = icons[option.type] || "doc";
           return (
@@ -386,29 +385,23 @@ export default forwardRef(function MentionPicker(
           );
         })}
         {loading ? (
-          <p className="end-label" role="status">
-            正在查找…
-          </p>
+          <p className="end-label" role="status">{chatT("正在查找…", "Searching…")}</p>
         ) : null}
         {error ? (
           <p className="error" role="alert">
             {error}
-            <button className="quiet-button" onClick={() => void load()}>
-              重试
-            </button>
+            <button className="quiet-button" onClick={() => void load()}>{chatT("重试", "Retry")}</button>
           </p>
         ) : null}
         {!categories && !loading && !error && !rows.length ? (
-          <p className="end-label">没有匹配的对象</p>
+          <p className="end-label">{chatT("没有匹配的对象", "No matching objects")}</p>
         ) : null}
         {next ? (
           <button
             className="quiet-button"
             disabled={loading}
             onClick={() => void load(next)}
-          >
-            加载更多
-          </button>
+          >{chatT("加载更多", "Load more")}</button>
         ) : null}
       </div>
     </div>

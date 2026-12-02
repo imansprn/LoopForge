@@ -1,7 +1,8 @@
+import { chatT } from "./i18n.js";
 export function sessionProjectName(projectId, projects) {
   return projectId
     ? projects.find((project) => project.id === projectId)?.name || projectId
-    : "个人对话";
+    : chatT("个人对话", "Personal conversation");
 }
 
 // What a history search matches: the names shown for the row, the LOOP a run

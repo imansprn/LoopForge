@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import { api } from "./api";
@@ -151,7 +152,7 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
             ref={addressRef}
             type="text"
             spellCheck={false}
-            aria-label="网址"
+            aria-label={chatT("网址", "URL")}
             value={address}
             onChange={(event) => setAddress(event.target.value)}
           />
@@ -164,7 +165,7 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
         <iframe
           ref={frameRef}
           className="agent-browser-frame"
-          title={port === "file" ? "工作区文件" : `开发服务器 localhost:${port}`}
+          title={port === "file" ? chatT("工作区文件", "Workspace files") : `开发服务器 localhost:${port}`}
           src={src}
           onLoad={() => {
             setLoading(false);
@@ -176,7 +177,7 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
         />
         {loading ? (
           <div className="agent-browser-overlay agent-browser-loading" data-tone="idle">
-            <span>正在打开 {devServerLabel(port)}…</span>
+            <span>{chatT("正在打开 ", "Opening ")}{devServerLabel(port)}…</span>
           </div>
         ) : null}
         <ElementPickLayer
@@ -190,11 +191,11 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
         />
       </div>
       <div className="agent-browser-foot">
-        <span>原生预览 · {port === "file" ? "工作区文件" : `端口 ${port}`}</span>
+        <span>{chatT("原生预览 · ", "Native preview · ")}{port === "file" ? chatT("工作区文件", "Workspace files") : `端口 ${port}`}</span>
         <small role="status">
           {port === "file"
-            ? "页面在你的浏览器里直接渲染；文件改动后点刷新"
-            : "页面在你的浏览器里直接渲染；暂不支持热更新，代码改动后点刷新"}
+            ? chatT("页面在你的浏览器里直接渲染；文件改动后点刷新", "Rendered directly in your browser; refresh after file changes")
+            : chatT("页面在你的浏览器里直接渲染；暂不支持热更新，代码改动后点刷新", "Rendered directly in your browser; hot reload is unavailable, so refresh after code changes")}
         </small>
       </div>
     </div>
@@ -340,13 +341,13 @@ function AnnotateButton({ picking, disabled = false, onClick }) {
     <button
       type="button"
       className={`agent-browser-annotate${picking ? " is-on" : ""}`}
-      title={picking ? "退出标记（Esc）" : "在页面上标记元素，加入对话框"}
+      title={picking ? chatT("退出标记（Esc）", "Exit marking (Esc)") : chatT("在页面上标记元素，加入对话框", "Mark an element on the page and add it to the chat")}
       aria-pressed={picking}
       disabled={disabled}
       onClick={onClick}
     >
       <HarnessIcon name="crosshair" size={14} />
-      <span>标记元素</span>
+      <span>{chatT("标记元素", "Mark element")}</span>
     </button>
   );
 }
@@ -398,19 +399,15 @@ function PickOverlay({ stage, hover, picked, picking, error, busy = false, onAdd
     const top = below + 92 <= stage.clientHeight ? below : Math.max(8, picked.top - 92 - 8);
     const left = Math.max(8, Math.min(picked.left, stage.clientWidth - width - 8));
     popover = (
-      <div className="agent-browser-pick-popover" role="dialog" aria-label="选中的元素" style={{ top, left, width }}>
+      <div className="agent-browser-pick-popover" role="dialog" aria-label={chatT("选中的元素", "Selected element")} style={{ top, left, width }}>
         <div className="agent-browser-pick-name">{picked.label}</div>
         <div className="agent-browser-pick-actions">
           <button type="button" className="agent-browser-pick-primary" disabled={busy} onClick={onAdd}>
             <HarnessIcon name="chat" size={14} />
-            {busy ? "读取中…" : "加入对话框"}
+            {busy ? chatT("读取中…", "Loading…") : chatT("加入对话框", "Add to chat")}
           </button>
-          <button type="button" className="agent-browser-pick-secondary" onClick={onRepick}>
-            重新选择
-          </button>
-          <button type="button" className="agent-browser-pick-secondary" onClick={onCancel}>
-            取消
-          </button>
+          <button type="button" className="agent-browser-pick-secondary" onClick={onRepick}>{chatT("重新选择", "Select again")}</button>
+          <button type="button" className="agent-browser-pick-secondary" onClick={onCancel}>{chatT("取消", "Cancel")}</button>
         </div>
       </div>
     );
@@ -421,9 +418,7 @@ function PickOverlay({ stage, hover, picked, picking, error, busy = false, onAdd
       {picked ? box(picked, "agent-browser-pick-outline is-picked") : null}
       {popover}
       {picking ? (
-        <div className="agent-browser-pick-hint" role="status">
-          点击要标记的元素，Esc 退出
-        </div>
+        <div className="agent-browser-pick-hint" role="status">{chatT("点击要标记的元素，Esc 退出", "Click an element to mark it, or press Esc to exit")}</div>
       ) : null}
       {error ? (
         <div className="agent-browser-pick-hint" role="alert">
@@ -1075,8 +1070,8 @@ function ScreencastBrowser({
             ref={addressRef}
             type="text"
             spellCheck={false}
-            placeholder="输入网址或搜索内容"
-            aria-label="网址"
+            placeholder={chatT("输入网址或搜索内容", "Enter a URL or search query")}
+            aria-label={chatT("网址", "URL")}
             value={address}
             readOnly={denied}
             onChange={(event) => setAddress(event.target.value)}
@@ -1090,8 +1085,8 @@ function ScreencastBrowser({
           <button
             type="button"
             className="agent-browser-btn"
-            title="在原生预览中打开（你的浏览器直接渲染，操作更流畅）"
-            aria-label="在原生预览中打开"
+            title={chatT("在原生预览中打开（你的浏览器直接渲染，操作更流畅）", "Open in native preview (rendered in your browser for smoother interaction)")}
+            aria-label={chatT("在原生预览中打开", "Open in native preview")}
             onClick={() => onNative(devServerTarget(address))}
           >
             <HarnessIcon name="preview-expand" size={15} />
@@ -1099,7 +1094,7 @@ function ScreencastBrowser({
         ) : null}
       </div>
       {page.tabs.length > 1 ? (
-        <div className="agent-browser-tabs" role="tablist" aria-label="浏览器标签页">
+        <div className="agent-browser-tabs" role="tablist" aria-label={chatT("浏览器标签页", "Browser tabs")}>
           {page.tabs.map((tab) => (
             <div
               key={tab.id}
@@ -1113,13 +1108,13 @@ function ScreencastBrowser({
                 disabled={denied}
                 onClick={() => controller.current?.command({ operation: "activate", targetId: tab.id })}
               >
-                {tab.title || tab.url || "新标签页"}
+                {tab.title || tab.url || chatT("新标签页", "New tab")}
               </button>
               <button
                 type="button"
                 className="agent-browser-tab-close"
-                title="关闭标签页"
-                aria-label="关闭标签页"
+                title={chatT("关闭标签页", "Close tab")}
+                aria-label={chatT("关闭标签页", "Close tab")}
                 disabled={denied}
                 onClick={() => controller.current?.command({ operation: "closeTab", targetId: tab.id })}
               >
@@ -1133,7 +1128,7 @@ function ScreencastBrowser({
         ref={stageRef}
         className={`agent-browser-stage${page.available ? "" : " is-offline"}`}
         tabIndex={0}
-        aria-label={denied ? "Agent 浏览器画面（只读）" : "Agent 浏览器画面，点击后可直接操作"}
+        aria-label={denied ? chatT("Agent 浏览器画面（只读）", "Agent browser view (read-only)") : chatT("Agent 浏览器画面，点击后可直接操作", "Agent browser view; click to interact")}
       >
         <img ref={screenRef} className="agent-browser-screen" alt="" draggable={false} />
         <textarea
@@ -1149,9 +1144,7 @@ function ScreencastBrowser({
             <span>{overlay.text}</span>
             {overlay.start && !denied ? (
               <button type="button" className="agent-browser-start" onClick={() => controller.current?.start()}>
-                <HarnessIcon name="globe" size={14} />
-                启动浏览器
-              </button>
+                <HarnessIcon name="globe" size={14} />{chatT("启动浏览器", "Start browser")}</button>
             ) : null}
           </div>
         ) : null}
@@ -1187,8 +1180,8 @@ function ScreencastBrowser({
         <small role="status" data-tone={notice ? "error" : undefined}>
           {notice ||
             (denied
-              ? "你没有该项目的编辑权限，只能查看画面"
-              : "与 Agent 用的是同一个浏览器，点击画面即可接管操作")}
+              ? chatT("你没有该项目的编辑权限，只能查看画面", "You can view the browser but do not have permission to edit this project")
+              : chatT("与 Agent 用的是同一个浏览器，点击画面即可接管操作", "This is the Agent's browser; click the view to take control"))}
         </small>
       </div>
     </div>

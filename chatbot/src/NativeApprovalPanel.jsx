@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import "./native-approval.css";
@@ -77,7 +78,7 @@ export default function NativeApprovalPanel({ approvals, onChange }) {
   return (
     <section
       className="native-approvals"
-      aria-label="待审批的外部写入"
+      aria-label={chatT("待审批的外部写入", "External write awaiting approval")}
       aria-live="polite"
       data-count={items.length}
     >
@@ -88,8 +89,8 @@ export default function NativeApprovalPanel({ approvals, onChange }) {
         return (
           <div className="native-approval" key={item.id} data-approval-id={item.id} data-tool={item.tool}>
             <div className="native-approval-head">
-              <span className="native-approval-badge">待审批</span>
-              <strong className="native-approval-summary">{item.summary || "外部写入"}</strong>
+              <span className="native-approval-badge">{chatT("待审批", "Awaiting approval")}</span>
+              <strong className="native-approval-summary">{item.summary || chatT("外部写入", "External write")}</strong>
               <span className="native-approval-kind">{kind}</span>
             </div>
             <div className="native-approval-meta">
@@ -97,12 +98,12 @@ export default function NativeApprovalPanel({ approvals, onChange }) {
                 {item.tool}
               </span>
               {waited !== null ? (
-                <span className="native-approval-wait">已等待 {waited} 秒</span>
+                <span className="native-approval-wait">{chatT("已等待 ", "Waiting ")}{waited}{chatT(" 秒", " s")}</span>
               ) : null}
             </div>
             <pre className="native-approval-input">{text}</pre>
             {hasHiddenFields(text) ? (
-              <p className="native-approval-hidden">包含已隐藏的敏感字段</p>
+              <p className="native-approval-hidden">{chatT("包含已隐藏的敏感字段", "Contains hidden sensitive fields")}</p>
             ) : null}
             <p className="native-approval-risk">
               <HarnessIcon name="warning" size={13} aria-hidden="true" />
@@ -114,21 +115,15 @@ export default function NativeApprovalPanel({ approvals, onChange }) {
                 className="is-deny"
                 disabled={saving === item.id}
                 onClick={() => decide?.(item, "deny")}
-              >
-                拒绝
-              </button>
+              >{chatT("拒绝", "Reject")}</button>
               <button
                 type="button"
                 className="primary"
                 disabled={saving === item.id}
                 onClick={() => decide?.(item, "allow")}
-              >
-                批准本次操作
-              </button>
+              >{chatT("批准本次操作", "Approve this action")}</button>
             </div>
-            <p className="native-approval-expiry">
-              停止回复、调用取消或等待超时后，本次审批会失效。
-            </p>
+            <p className="native-approval-expiry">{chatT("停止回复、调用取消或等待超时后，本次审批会失效。", "This approval expires if the reply stops, the call is cancelled, or the wait times out.")}</p>
           </div>
         );
       })}

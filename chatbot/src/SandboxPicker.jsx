@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useRef, useState } from "react";
 import { SelectMenu } from "./ui";
 import HarnessIcon from "./HarnessIcon";
@@ -6,13 +7,13 @@ import "./sandbox-picker.css";
 const SANDBOX_KINDS = ["docker", "native"];
 const SANDBOX_KIND_LABELS = {
   docker: "Docker",
-  native: "系统轻量隔离",
+  native: chatT("系统轻量隔离", "Lightweight system isolation"),
 };
 
 export function sandboxDriverPresentation(driver) {
   if (driver === "" || driver === "docker") return { label: SANDBOX_KIND_LABELS.docker, icon: "sandbox-container" };
   if (["native", "seatbelt", "bwrap"].includes(driver)) return { label: SANDBOX_KIND_LABELS.native, icon: "sandbox-shield" };
-  return { label: driver || "未知类型", icon: "terminal" };
+  return { label: driver || chatT("未知类型", "Unknown type"), icon: "terminal" };
 }
 
 function sandboxKind(sandbox) {
@@ -24,13 +25,13 @@ export function conversationSandboxOptions(sandboxes, project, selected = "") {
     .filter((s) => s.projectId === project?.id || s.shared)
     .sort((a, b) => SANDBOX_KINDS.indexOf(sandboxKind(a)) - SANDBOX_KINDS.indexOf(sandboxKind(b)));
   const options = [
-    { value: "", label: "由 Agent 选择" },
+    { value: "", label: chatT("由 Agent 选择", "Agent chooses") },
     ...available.map((s) => ({ value: s.id, label: s.name || s.id, kind: sandboxKind(s) })),
   ];
   if (selected && !available.some((s) => s.id === selected)) {
     options.push({
       value: selected,
-      label: `环境已不可用 · ${selected}`,
+      label: chatT(`环境已不可用 · ${selected}`, `Environment unavailable · ${selected}`),
       disabled: true,
     });
   }
@@ -53,10 +54,10 @@ export default function SandboxPicker({ chat, onCreate }) {
     return (
       <span
         className="sandbox-context sandbox-fixed"
-        title="任务会话使用任务的运行环境。"
+        title={chatT("任务会话使用任务的运行环境。", "Task conversations use the task's execution environment.")}
       >
         <HarnessIcon name="lock" size={12} interactive={false} />
-        <span>{chat.workspaceSandbox?.name || "任务运行环境"}</span>
+        <span>{chat.workspaceSandbox?.name || chatT("任务运行环境", "Task execution environment")}</span>
       </span>
     );
   }
@@ -74,7 +75,7 @@ export default function SandboxPicker({ chat, onCreate }) {
     .map((o) => ({
       id: o.value,
       label: o.label,
-      description: o.value ? SANDBOX_KIND_LABELS[o.kind] : "按 AI 助手设置里倾向的沙箱和任务需要自动选择",
+      description: o.value ? SANDBOX_KIND_LABELS[o.kind] : chatT("按 AI 助手设置里倾向的沙箱和任务需要自动选择", "Automatically choose based on assistant sandbox preferences and task requirements"),
       icon: o.value ? "terminal" : "folder",
     }));
   return (
@@ -83,7 +84,7 @@ export default function SandboxPicker({ chat, onCreate }) {
         ref={trigger}
         type="button"
         className="context-pill sandbox-picker"
-        aria-label={`运行环境：${label}`}
+        aria-label={chatT(`运行环境：${label}`, `Execution environment: ${label}`)}
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={disabled}
@@ -95,7 +96,7 @@ export default function SandboxPicker({ chat, onCreate }) {
       </button>
       <SelectMenu
         open={open}
-        label="沙箱"
+        label={chatT("沙箱", "Sandboxes")}
         value={chat.sandboxProfileId || ""}
         options={menuOptions}
         onSelect={(id) => void chat.selectSandbox(id)}
@@ -107,7 +108,7 @@ export default function SandboxPicker({ chat, onCreate }) {
             ? [
                 {
                   id: "new-sandbox",
-                  label: "新增沙箱",
+                  label: chatT("新增沙箱", "Add sandbox"),
                   icon: "plus",
                   onSelect: onCreate,
                 },

@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, {
   useCallback,
   useEffect,
@@ -103,7 +104,7 @@ export default function RunAlerts({
     if (!settled.current.has(item.key) && !slots.current.has(item.key))
       slots.current.set(item.key, entering++);
   return (
-    <div className="run-alerts" aria-label="运行提醒">
+    <div className="run-alerts" aria-label={chatT("运行提醒", "Run alerts")}>
       {items.map((item) => {
         const isSettled = settled.current.has(item.key);
         const order = isSettled ? 0 : (slots.current.get(item.key) ?? 0);
@@ -225,11 +226,11 @@ function RunAlert({
             <span className="run-alert-tag">{tag}</span>
           </div>
           <span className="run-alert-meta">
-            {run.workflowSnapshot?.name || "LOOP 运行"} · <code>{run.id}</code>
+            {run.workflowSnapshot?.name || chatT("LOOP 运行", "LOOP run")} · <code>{run.id}</code>
           </span>
         </div>
         <IconButton
-          label="不再提醒"
+          label={chatT("不再提醒", "Dismiss alert")}
           className="run-alert-close"
           onClick={onDismiss}
         >
@@ -265,10 +266,7 @@ function RunAlert({
               </ol>
             ) : null}
             {!mine ? (
-              <small>
-                这个运行使用责任人 {ownerName}{" "}
-                的个人凭证，你配置自己的不会生效；请把上面的步骤发给 TA。
-              </small>
+              <small>{chatT("这个运行使用责任人 ", "This run uses the owner's ")}{ownerName}{" "}{chatT("的个人凭证，你配置自己的不会生效；请把上面的步骤发给 TA。", " personal credentials. Configuring your own will not help; send the steps above to the owner.")}</small>
             ) : null}
             {!fixedSince && (mine || guide.url) ? (
               <div className="run-alert-actions">
@@ -278,8 +276,7 @@ function RunAlert({
                     className="run-alert-btn primary"
                     onClick={() => openCredentialSettings(hint.field)}
                   >
-                    <HarnessIcon name="key" size={14} aria-hidden="true" />
-                    去配置 {hint.label}
+                    <HarnessIcon name="key" size={14} aria-hidden="true" />{chatT("去配置 ", "Configure ")}{hint.label}
                   </button>
                 ) : null}
                 {guide.url ? (
@@ -310,7 +307,7 @@ function RunAlert({
               onClick={retry}
             >
               <HarnessIcon name="refresh" size={14} aria-hidden="true" />
-              {busy ? "正在重试…" : "重试节点"}
+              {busy ? chatT("正在重试…", "Retrying…") : chatT("重试节点", "Retry step")}
             </button>
           ) : null}
           {!failed ? (
@@ -319,26 +316,21 @@ function RunAlert({
               className={`run-alert-btn${readOnly ? "" : " primary"}`}
               onClick={() => openRunPage(run.id)}
             >
-              <HarnessIcon name="arrow-right" size={14} aria-hidden="true" />
-              去确认
-            </button>
+              <HarnessIcon name="arrow-right" size={14} aria-hidden="true" />{chatT("去确认", "Review")}</button>
           ) : null}
           <button
             type="button"
             className="run-alert-btn"
             onClick={() => onOpenNode(run, item.nodeId)}
           >
-            <HarnessIcon name="chat-artifacts" size={14} aria-hidden="true" />
-            查看节点
-          </button>
+            <HarnessIcon name="chat-artifacts" size={14} aria-hidden="true" />{chatT("查看节点", "View step")}</button>
           {!readOnly ? (
             <button
               type="button"
               className="run-alert-btn"
               onClick={() => onAsk(item)}
             >
-              <HarnessIcon name="chat" size={14} aria-hidden="true" />让 AI 分析
-            </button>
+              <HarnessIcon name="chat" size={14} aria-hidden="true" />{chatT("让 AI 分析", "Ask AI to analyze")}</button>
           ) : null}
         </div>
         {error ? (
@@ -403,7 +395,7 @@ function RunAlertReason({ text }) {
             aria-controls={id}
             onClick={() => setOpen((v) => !v)}
           >
-            <span>{open ? "收起" : "展开完整原因"}</span>
+            <span>{open ? chatT("收起", "Collapse") : chatT("展开完整原因", "Show full reason")}</span>
             <HarnessIcon
               name="chevron-down"
               size={12}

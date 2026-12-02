@@ -197,3 +197,30 @@ test('English mode never stitches a user-named project into UI copy', async () =
   assert.equal(d.querySelector('#row .cred-value').textContent, '生产环境');
   dom.window.close();
 });
+
+test('the English shell translates static interface copy and preserves Markdown content', async () => {
+  const dom = new JSDOM(await readFile(path.join(WEB_ROOT, 'index.html'), 'utf8'), {
+    runScripts: 'outside-only', url: 'http://127.0.0.1/',
+  });
+  const { window } = dom;
+  const { document } = window;
+  document.documentElement.dataset.lang = 'en';
+  for (const file of ['i18n-en.js', 'i18n.js']) {
+    new vm.Script(await readFile(path.join(WEB_ROOT, file), 'utf8'), { filename: file }).runInContext(dom.getInternalVMContext());
+  }
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const leftovers = [];
+  const walker = document.createTreeWalker(document.body, window.NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement.closest('script,style,textarea,code,pre,noscript,[data-i18n-skip],.markdown-body,[contenteditable="true"]')) continue;
+    if (HAN.test(node.nodeValue)) leftovers.push(node.nodeValue.trim());
+  }
+  assert.deepEqual(leftovers, []);
+  const preview = document.getElementById('reqMarkdownPreview');
+  assert.equal(preview.getAttribute('aria-label'), 'Requirement description preview');
+  preview.textContent = '这是用户输入的中文';
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(preview.textContent, '这是用户输入的中文');
+  window.close();
+});

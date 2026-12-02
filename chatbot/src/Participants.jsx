@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useRef } from "react";
 import { confirmationCaption } from "./api";
 const MAX_FACES = 3;
@@ -145,7 +146,7 @@ export default function Participants({ session, users, compact = false }) {
             </span>
           </div>
         ))}
-        {unknown ? <p>部分历史消息没有记录发言人。</p> : null}
+        {unknown ? <p>{chatT("部分历史消息没有记录发言人。", "Some historical messages have no recorded author.")}</p> : null}
       </div>
     </details>
   );

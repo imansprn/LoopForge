@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import SlidingTabs from "./SlidingTabs";
@@ -59,25 +60,22 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
   return (
     <section
       className="sop-run-embedded sop-run-panel node-conversation-view subagent-session"
-      aria-label="子 Agent 会话"
+      aria-label={chatT("子 Agent 会话", "Subagent conversation")}
     >
       <div className="sop-panel-scroll">
-        <SlidingTabs className="node-tabs" aria-label="子 Agent 详情">
+        <SlidingTabs className="node-tabs" aria-label={chatT("子 Agent 详情", "Subagent details")}>
           <button
             role="tab"
             aria-selected={tab === "conversation"}
             onClick={() => setTab("conversation")}
           >
-            <HarnessIcon name="chat" size={14} />
-            会话过程
-          </button>
+            <HarnessIcon name="chat" size={14} />{chatT("会话过程", "Conversation activity")}</button>
           <button
             role="tab"
             aria-selected={tab === "artifacts"}
             onClick={() => setTab("artifacts")}
           >
-            <HarnessIcon name="doc" size={14} />
-            产物 {published.length || ""}
+            <HarnessIcon name="doc" size={14} />{chatT("产物 ", "Artifacts ")}{published.length || ""}
           </button>
         </SlidingTabs>
         {tab === "conversation" ? (
@@ -90,21 +88,18 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
                   {step.input || step.detail ? (
                     <article
                       className="node-message node-message-user"
-                      aria-label="收到的任务"
+                      aria-label={chatT("收到的任务", "Received task")}
                     >
-                      <span className="node-message-sender">AI 助手</span>
+                      <span className="node-message-sender">{chatT("AI 助手", "AI assistant")}</span>
                       <RichContent message={step.input || step.detail} />
                     </article>
                   ) : null}
                   {agent.models?.[step.id] ? (
-                    <p className="muted subagent-model" aria-label="运行模型">
-                      模型 · {agent.models[step.id]}
+                    <p className="muted subagent-model" aria-label={chatT("运行模型", "Execution model")}>{chatT("模型 · ", "Model · ")}{agent.models[step.id]}
                     </p>
                   ) : null}
                   {resumeMissed(step) ? (
-                    <p className="muted subagent-resume-missed" role="note">
-                      复用未生效：没有接着 {step.resumed} 做，已新开子 Agent。
-                    </p>
+                    <p className="muted subagent-resume-missed" role="note">{chatT("复用未生效：没有接着 ", "Reuse did not take effect: did not continue ")}{step.resumed}{chatT(" 做，已新开子 Agent。", " ; a new subagent was started.")}</p>
                   ) : null}
                   {steps.length || running ? (
                     <ActivityTrace
@@ -118,12 +113,12 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
                   {step.output ? (
                     <article
                       className="node-message node-message-assistant node-result"
-                      aria-label="子 Agent 汇报"
+                      aria-label={chatT("子 Agent 汇报", "Subagent report")}
                     >
                       <RichContent message={step.output} />
                     </article>
                   ) : step.failed ? (
-                    <p className="error">这次派发失败了。</p>
+                    <p className="error">{chatT("这次派发失败了。", "This dispatch failed.")}</p>
                   ) : null}
                 </React.Fragment>
               );
@@ -151,13 +146,13 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
                   <HarnessIcon name={missing ? "alert" : "doc"} size={17} />
                   <span>
                     <strong>{title}</strong>
-                    <small>{missing ? "缺少必需交付物" : pending ? "交付物 · 回复完成后可打开" : source}</small>
+                    <small>{missing ? chatT("缺少必需交付物", "Required deliverables are missing") : pending ? chatT("交付物 · 回复完成后可打开", "Deliverables · available when the reply completes") : source}</small>
                   </span>
                 </div>
               ),
             )}
             {!published.length ? (
-              <p className="muted">这个子 Agent 没有交付物或发布的产物。</p>
+              <p className="muted">{chatT("这个子 Agent 没有交付物或发布的产物。", "This subagent has no deliverables or published artifacts.")}</p>
             ) : null}
           </div>
         )}

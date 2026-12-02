@@ -1,8 +1,7 @@
+import { chatT } from "./i18n.js";
 import React, { useId } from "react";
 import HomeLogo from "./HomeLogo";
 import "./home-welcome.css";
-
-const subtitle = "把想法，变成下一步。";
 
 function TitleSweep() {
   const identity = useId().replaceAll(":", "");
@@ -44,6 +43,7 @@ function TitleSweep() {
 }
 
 export default function HomeWelcome() {
+  const subtitle = chatT("把想法，变成下一步。", "Turn ideas into the next step.");
   return (
     <div className="welcome home-welcome">
       <div className="home-welcome-lockup">

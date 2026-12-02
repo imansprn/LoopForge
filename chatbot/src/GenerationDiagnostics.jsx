@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useRef, useState } from "react";
 import { api, sessionPath } from "./api.js";
 import HarnessIcon from "./HarnessIcon";
@@ -64,7 +65,7 @@ function DiagnosticEvent({ event, label }) {
         ) : null}
         {event.code ? <code>{event.code}</code> : null}
         {event.retryable != null ? (
-          <span>{event.retryable ? "可重试" : "不可重试"}</span>
+          <span>{event.retryable ? chatT("可重试", "Retryable") : chatT("不可重试", "Not retryable")}</span>
         ) : null}
       </div>
       {event.message ? <pre>{event.message}</pre> : null}
@@ -153,7 +154,7 @@ export default function GenerationDiagnostics({
   return (
     <section
       className={`generation-diagnostics${compact ? " compact" : " failure"}`}
-      aria-label={failure ? "本轮失败诊断" : "本轮诊断信息"}
+      aria-label={failure ? chatT("本轮失败诊断", "Failure diagnostics for this reply") : chatT("本轮诊断信息", "Diagnostics for this reply")}
     >
       {!compact && shown ? (
         <>
@@ -182,22 +183,18 @@ export default function GenerationDiagnostics({
               size={14}
               aria-hidden="true"
             />
-            {compact ? "诊断信息" : "查看详情"}
+            {compact ? chatT("诊断信息", "Diagnostics") : chatT("查看详情", "View details")}
           </button>
           {!compact || open ? (
             <>
               <button type="button" onClick={copy} disabled={loading}>
-                <HarnessIcon name="copy" size={14} aria-hidden="true" />
-                复制诊断
-              </button>
+                <HarnessIcon name="copy" size={14} aria-hidden="true" />{chatT("复制诊断", "Copy diagnostics")}</button>
               <a href={`${path}?download=1`} download>
-                <HarnessIcon name="download" size={14} aria-hidden="true" />
-                下载诊断
-              </a>
+                <HarnessIcon name="download" size={14} aria-hidden="true" />{chatT("下载诊断", "Download diagnostics")}</a>
             </>
           ) : null}
           {loading ? (
-            <span role="status">读取中…</span>
+            <span role="status">{chatT("读取中…", "Loading…")}</span>
           ) : notice ? (
             <span role="status">{notice}</span>
           ) : null}
@@ -210,7 +207,7 @@ export default function GenerationDiagnostics({
       ) : null}
       {!readOnly && open && report ? (
         <div className="diagnostic-details">
-          {providerEvent ? <DiagnosticEvent event={providerEvent} label="最近一次模型服务错误" /> : null}
+          {providerEvent ? <DiagnosticEvent event={providerEvent} label={chatT("最近一次模型服务错误", "Latest model service error")} /> : null}
           {report.assessment ? (
             <div className="diagnostic-assessment">
               <strong>{report.assessment.summary}</strong>
@@ -222,29 +219,27 @@ export default function GenerationDiagnostics({
                 </ul>
               ) : null}
               {report.assessment.unknowns?.length ? (
-                <p className="diagnostic-subnote">
-                  边界说明：{report.assessment.unknowns.join(" ")}
+                <p className="diagnostic-subnote">{chatT("边界说明：", "Scope:")}{report.assessment.unknowns.join(" ")}
                 </p>
               ) : null}
               {report.assessment.nextSteps?.length ? (
-                <p className="diagnostic-subnote">
-                  排查建议：{report.assessment.nextSteps.join(" ")}
+                <p className="diagnostic-subnote">{chatT("排查建议：", "Troubleshooting:")}{report.assessment.nextSteps.join(" ")}
                 </p>
               ) : null}
             </div>
           ) : null}
           <dl className="diagnostic-meta">
-            <dt>诊断编号</dt>
+            <dt>{chatT("诊断编号", "Diagnostic ID")}</dt>
             <dd>
               <code>{report.generationId}</code>
             </dd>
-            <dt>状态</dt>
+            <dt>{chatT("状态", "Status")}</dt>
             <dd>{statuses[report.status] || report.status}</dd>
-            <dt>开始时间</dt>
+            <dt>{chatT("开始时间", "Start time")}</dt>
             <dd>{time(report.startedAt)}</dd>
             {report.termination ? (
               <>
-                <dt>结束原因</dt>
+                <dt>{chatT("结束原因", "Finish reason")}</dt>
                 <dd>
                   <code>{report.termination.code}</code> ·{" "}
                   {report.termination.message}
@@ -253,13 +248,13 @@ export default function GenerationDiagnostics({
             ) : null}
             {shown?.phase ? (
               <>
-                <dt>失败阶段</dt>
+                <dt>{chatT("失败阶段", "Failure stage")}</dt>
                 <dd>{phases[shown.phase] || shown.phase}</dd>
               </>
             ) : null}
             {report.environment ? (
               <>
-                <dt>运行实例</dt>
+                <dt>{chatT("运行实例", "Run instance")}</dt>
                 <dd>
                   <code>{report.environment.instanceId}</code> ·{" "}
                   {report.environment.platformVersion}
@@ -277,27 +272,25 @@ export default function GenerationDiagnostics({
             return (
               <div className="diagnostic-attempt" key={attempt.id}>
                 <div className="diagnostic-attempt-heading">
-                  <strong>
-                    调用 {attempt.id?.split("/").at(-1) || index + 1} ·{" "}
+                  <strong>{chatT("调用 ", "Calls ")}{attempt.id?.split("/").at(-1) || index + 1} ·{" "}
                     {attempt.engine}
                     {attempt.cliVersion ? ` v${attempt.cliVersion.replace(/^v/i, "")}` : ""}
                   </strong>
                   <span>{attempt.model}</span>
                   <span>{statuses[attempt.status] || attempt.status}</span>
                   {attempt.exitCode != null ? (
-                    <code>退出码 {attempt.exitCode}</code>
+                    <code>{chatT("退出码 ", "Exit code ")}{attempt.exitCode}</code>
                   ) : null}
                 </div>
                 <p className="diagnostic-attempt-meta">
-                  {attempt.resume ? "恢复会话" : "新会话"} ·{" "}
+                  {attempt.resume ? chatT("恢复会话", "Restore conversation") : chatT("新会话", "New conversation")} ·{" "}
                   {phases[attempt.phase] || attempt.phase} ·{" "}
                   {time(attempt.startedAt)}
                   {attempt.endpoint ? ` · ${attempt.endpoint}` : ""}
                   {attempt.protocol ? ` (${attempt.protocol})` : ""}
                 </p>
                 {proc ? (
-                  <p className="diagnostic-attempt-meta">
-                    进程：{processStates[proc.state] || proc.state}
+                  <p className="diagnostic-attempt-meta">{chatT("进程：", "Process:")}{processStates[proc.state] || proc.state}
                     {proc.pid ? ` · PID ${proc.pid}` : ""}
                     {proc.signal ? ` · 信号 ${proc.signal}` : ""}
                     {` · 输出 ${proc.stdoutLines || 0}/${proc.stderrLines || 0} 行`}
@@ -307,7 +300,7 @@ export default function GenerationDiagnostics({
                 {attempt.firstError && report.dropped?.protocolEvents > 0 ? (
                   <div className="diagnostic-event">
                     <div>
-                      <strong>首次异常</strong>
+                      <strong>{chatT("首次异常", "First error")}</strong>
                       <code>{attempt.firstError.kind}</code>
                       {attempt.firstError.statusCode ? (
                         <span>HTTP {attempt.firstError.statusCode}</span>
@@ -327,17 +320,13 @@ export default function GenerationDiagnostics({
                 {attempt.firstStderr?.length &&
                 report.dropped?.stderrLines > 0 ? (
                   <details className="diagnostic-stderr">
-                    <summary>
-                      CLI 起始输出 · 前 {attempt.firstStderr.length} 行
-                    </summary>
+                    <summary>{chatT("CLI 起始输出 · 前 ", "Initial CLI output · first ")}{attempt.firstStderr.length}{chatT(" 行", " Ln ")}</summary>
                     <pre>{attempt.firstStderr.join("\n")}</pre>
                   </details>
                 ) : null}
                 {attempt.stderr?.length ? (
                   <details className="diagnostic-stderr">
-                    <summary>
-                      CLI 错误输出 · 最近 {attempt.stderr.length} 行
-                    </summary>
+                    <summary>{chatT("CLI 错误输出 · 最近 ", "CLI error output · last ")}{attempt.stderr.length}{chatT(" 行", " Ln ")}</summary>
                     <pre>{attempt.stderr.join("\n")}</pre>
                   </details>
                 ) : null}
@@ -349,7 +338,7 @@ export default function GenerationDiagnostics({
               className="diagnostic-stderr"
               open={report.tools.some((t) => t.status !== "completed")}
             >
-              <summary>工具与网关调用 · {report.tools.length} 次</summary>
+              <summary>{chatT("工具与网关调用 · ", "Tool and gateway calls · ")}{report.tools.length}{chatT(" 次", " times")}</summary>
               <div className="diagnostic-tools">
                 {report.tools.map((tool, i) => (
                   <div className="diagnostic-event" key={`${tool.id}-${i}`}>
@@ -358,7 +347,7 @@ export default function GenerationDiagnostics({
                       <span>{toolSources[tool.source] || tool.source}</span>
                       <span>{statuses[tool.status] || tool.status}</span>
                       {tool.exitCode != null ? (
-                        <code>退出码 {tool.exitCode}</code>
+                        <code>{chatT("退出码 ", "Exit code ")}{tool.exitCode}</code>
                       ) : null}
                     </div>
                     {tool.error ? <pre>{tool.error}</pre> : null}
@@ -374,7 +363,7 @@ export default function GenerationDiagnostics({
           ) : null}
           {report.timeline?.length ? (
             <details className="diagnostic-stderr">
-              <summary>执行时间线 · {report.timeline.length} 条记录</summary>
+              <summary>{chatT("执行时间线 · ", "Execution timeline · ")}{report.timeline.length}{chatT(" 条记录", " records")}</summary>
               <pre>
                 {report.timeline
                   .map(
@@ -390,12 +379,9 @@ export default function GenerationDiagnostics({
             <pre className="diagnostic-excerpt">{report.error}</pre>
           ) : null}
           {!report.attempts?.length && !report.error ? (
-            <p className="diagnostic-note">尚未记录 CLI 调用详情。</p>
+            <p className="diagnostic-note">{chatT("尚未记录 CLI 调用详情。", "No CLI call details recorded yet.")}</p>
           ) : null}
-          <p className="diagnostic-note">
-            已脱敏，包含有限的执行现场与错误片段。Request / Trace ID 仅在 CLI
-            或上游实际返回时显示。
-            {report.truncated ? "部分记录已按大小限制截断。" : ""}
+          <p className="diagnostic-note">{chatT("已脱敏，包含有限的执行现场与错误片段。Request / Trace ID 仅在 CLI 或上游实际返回时显示。", "Redacted, with limited execution context and error excerpts. Request/Trace IDs appear only when returned by the CLI or upstream service.")}{report.truncated ? chatT("部分记录已按大小限制截断。", "Some records were truncated to meet size limits.") : ""}
           </p>
           {report.status === "running" ? (
             <button
@@ -403,9 +389,7 @@ export default function GenerationDiagnostics({
               className="diagnostic-refresh"
               onClick={load}
               disabled={loading}
-            >
-              刷新诊断
-            </button>
+            >{chatT("刷新诊断", "Refresh diagnostics")}</button>
           ) : null}
         </div>
       ) : null}

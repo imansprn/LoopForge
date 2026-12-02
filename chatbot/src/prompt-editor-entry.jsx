@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -13,7 +14,7 @@ function PromptEditor({ value, onChange, onError }) {
     editor = useRef(null);
   return (
     <div className="chat-shell schedule-prompt-shell">
-      <label htmlFor="schedule-prompt">提示词</label>
+      <label htmlFor="schedule-prompt">{chatT("提示词", "Prompt")}</label>
       <div
         className="composer"
         onKeyDown={(event) => {
@@ -45,7 +46,7 @@ function PromptEditor({ value, onChange, onError }) {
         />
         <footer className="prompt-toolbar">
           {value.readOnly ? (
-            <span>提示词和引用资产由共享任务版本维护</span>
+            <span>{chatT("提示词和引用资产由共享任务版本维护", "Prompts and referenced assets are maintained by the shared task version")}</span>
           ) : (
             <button
               type="button"
@@ -54,16 +55,11 @@ function PromptEditor({ value, onChange, onError }) {
               onClick={(event) =>
                 editor.current.openReferences(event.currentTarget)
               }
-            >
-              ＋ 引用项目资产
-            </button>
+            >{chatT("＋ 引用项目资产", "＋ Reference project assets")}</button>
           )}
         </footer>
       </div>
-      <p id="schedule-prompt-hint" className="schedule-field-hint">
-        到点以与主页 AI 对话相同的完全权限执行提示词，可按需读写平台、启动
-        LOOP、操作工作区及浏览器。
-      </p>
+      <p id="schedule-prompt-hint" className="schedule-field-hint">{chatT("到点以与主页 AI 对话相同的完全权限执行提示词，可按需读写平台、启动 LOOP、操作工作区及浏览器。", "When due, the prompt runs with the same full permissions as the home AI chat: it can read and write the platform, start LOOPs, and use workspaces and the browser.")}</p>
     </div>
   );
 }

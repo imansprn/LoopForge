@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, elapsedSeconds, formatElapsed, formatFileSize } from "./api.js";
 import HarnessIcon from "./HarnessIcon";
@@ -199,18 +200,18 @@ function CLIInstallControl({ engine, label, onResult }) {
       ) : null}
       {failed || unavailable ? (
         <small className="cli-install-error" role="alert">
-          {view.error || "安装失败。"}
+          {view.error || chatT("安装失败。", "Installation failed.")}
         </small>
       ) : null}
       {status === "missing" || failed || unavailable ? (
         <button type="button" onClick={() => follow(!unavailable)}>
           <HarnessIcon name={unavailable ? "refresh" : "download"} size={13} />
-          {unavailable ? "重新检查" : failed ? "重试安装" : `安装 ${label}`}
+          {unavailable ? chatT("重新检查", "Check again") : failed ? chatT("重试安装", "Retry installation") : `安装 ${label}`}
         </button>
       ) : null}
       {status === "installing" ? (
-        view.syncing ? <small role="status">正在重新同步安装状态…</small>
-          : <small>安装在服务器上继续，关闭页面也不会中断。</small>
+        view.syncing ? <small role="status">{chatT("正在重新同步安装状态…", "Resyncing installation status…")}</small>
+          : <small>{chatT("安装在服务器上继续，关闭页面也不会中断。", "Installation continues on the server even if you close this page.")}</small>
       ) : null}
     </div>
   );
@@ -247,9 +248,9 @@ function CLIInstallProgress({ label, view }) {
     <div className="cli-install-progress">
       <div className="cli-install-progress-heading">
         <strong role="status">{failed ? `${installStages[step]}失败` : description}</strong>
-        {elapsed !== null ? <small>已用时 {formatElapsed(elapsed)}</small> : null}
+        {elapsed !== null ? <small>{chatT("已用时 ", "Elapsed time ")}{formatElapsed(elapsed)}</small> : null}
       </div>
-      <ol className="cli-install-stages" aria-label="安装阶段">
+      <ol className="cli-install-stages" aria-label={chatT("安装阶段", "Installation stage")}>
         {installStages.map((name, index) => (
           <li key={name} data-state={index < step ? "done" : index === step ? (failed ? "failed" : "active") : "pending"}
             aria-current={index === step ? "step" : undefined}>
@@ -264,7 +265,7 @@ function CLIInstallProgress({ label, view }) {
         <>
           {size ? <small className="cli-install-size">{size}</small> : null}
           <div className="cli-install-meter" role="progressbar"
-            aria-label={total ? "安装脚本下载进度" : description}
+            aria-label={total ? chatT("安装脚本下载进度", "Installation script download progress") : description}
             aria-valuemin={total ? 0 : undefined}
             aria-valuemax={total || undefined}
             aria-valuenow={total ? downloaded : undefined}

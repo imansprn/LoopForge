@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React, { useEffect, useRef, useState } from "react";
 import HarnessIcon from "./HarnessIcon";
 import { SelectMenu } from "./ui";
@@ -32,11 +33,11 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
   const loadError = locked ? "" : chat.machineError;
   const label = !known
     ? loadError
-      ? "执行机器加载失败"
-      : "加载执行机器…"
+      ? chatT("执行机器加载失败", "Failed to load execution machines")
+      : chatT("加载执行机器…", "Loading execution machines…")
     : runnerId
       ? machine?.name || runnerId
-      : "LoopForge 云端";
+      : chatT("LoopForge 云端", "LoopForge Cloud");
   const online =
     known &&
     (runnerId
@@ -45,8 +46,8 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
         ? chat.cloudPool.online > 0
         : true);
   const title = locked
-    ? loadError || `当前会话执行机器：${label}。会话已绑定，后续运行始终使用此机器。`
-    : chat.machineError || "选择执行机器，发送首条消息后固定";
+    ? loadError || chatT(`当前会话执行机器：${label}。会话已绑定，后续运行始终使用此机器。`, `Current execution machine: ${label}. This conversation is bound to this machine for future runs.`)
+    : chat.machineError || chatT("选择执行机器，发送首条消息后固定", "Choose an execution machine; it is locked after the first message");
   const sandbox = chat.workspaceSandbox;
   const sandboxType = sandboxDriverPresentation(sandbox?.driver);
   const sandboxLabel = sandbox?.id ? `${sandboxType.label}-${sandbox.id}` : "";
@@ -75,20 +76,20 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
     ? [
         {
           id: "",
-          label: "LoopForge 云端",
+          label: chatT("LoopForge 云端", "LoopForge Cloud"),
           icon: "server",
           description:
             chat.cloudPool?.configured && !chat.cloudPool.online
-              ? "暂无在线机器"
-              : "平台自动分配",
+              ? chatT("暂无在线机器", "No online machines")
+              : chatT("平台自动分配", "Automatically assigned by the platform"),
         },
         ...(chat.availableMachines || []).map((row) => ({
           id: row.id,
           label: row.name || row.id,
           icon: "monitor",
           description: [
-            row.ownerUserId && row.ownerUserId !== chat.user?.id ? "项目共享" : "",
-            row.status === "online" ? "在线" : "离线，执行前需启动",
+            row.ownerUserId && row.ownerUserId !== chat.user?.id ? chatT("项目共享", "Shared with project") : "",
+            row.status === "online" ? chatT("在线", "Online") : chatT("离线，执行前需启动", "Offline; start before running"),
           ].filter(Boolean).join(" · "),
         })),
       ]
@@ -101,7 +102,7 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
         type="button"
         className="context-pill machine-picker"
         title={title}
-        aria-label={`执行机器：${label}`}
+        aria-label={chatT(`执行机器：${label}`, `Execution machine: ${label}`)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-busy={chat.machineSaving || undefined}
@@ -121,7 +122,7 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
       </button>
       <SelectMenu
         open={open}
-        label="会话执行机器"
+        label={chatT("会话执行机器", "Conversation execution machine")}
         value={chat.defaultRunnerId || ""}
         options={options}
         onSelect={(id) => void chat.selectMachine(id)}
@@ -130,15 +131,15 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
         searchable
         emptyText={
           chat.machinesReady
-            ? "没有匹配的执行机器"
+            ? chatT("没有匹配的执行机器", "No matching execution machines")
             : chat.machineError
-              ? "执行机器加载失败，请重试"
-              : "正在加载执行机器"
+              ? chatT("执行机器加载失败，请重试", "Failed to load execution machines. Try again.")
+              : chatT("正在加载执行机器", "Loading execution machines")
         }
         actions={[
           {
             id: "refresh-machines",
-            label: chat.machineError ? "重新加载" : "刷新机器列表",
+            label: chat.machineError ? chatT("重新加载", "Reload") : chatT("刷新机器列表", "Refresh machines"),
             icon: "refresh",
             onSelect: chat.refreshMachines,
           },
@@ -146,7 +147,7 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
             ? [
                 {
                   id: "manage-machines",
-                  label: "管理执行机器",
+                  label: chatT("管理执行机器", "Manage execution machines"),
                   icon: "settings",
                   onSelect: onManage,
                 },
