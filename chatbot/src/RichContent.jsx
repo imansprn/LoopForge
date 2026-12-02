@@ -167,7 +167,7 @@ export function Slides({ source }) {
     <div className="slides">
       <div
         className={`slide ${currentPage === 0 ? "slide-cover" : ""}`}
-        aria-label={`幻灯片 ${currentPage + 1}`}
+        aria-label={chatT(`幻灯片 ${currentPage + 1}`, `Slide ${currentPage + 1}`)}
       >
         <div className="slide-eyebrow">{presentationTitle(source)}</div>
         <Markdown remarkPlugins={[remarkGfm]}>{slides[currentPage]}</Markdown>
@@ -354,7 +354,7 @@ function AgentBrowserLink({ target, open, children }) {
       <button
         type="button"
         className="agent-browser-link"
-        title={`在 Agent 浏览器中打开 ${target}`}
+        title={chatT(`在 Agent 浏览器中打开 ${target}`, `Open ${target} in the Agent browser`)}
         onClick={() => open(target)}
       >
         {children}
@@ -463,7 +463,7 @@ const markdownComponents = {
               className="knowledge-cite-sup"
               data-cite-index={entry.citeIndex}
               title={tooltip || entry.doc.label}
-              aria-label={`引用 [${entry.citeIndex}] ${entry.doc.label}`}
+              aria-label={chatT(`引用 [${entry.citeIndex}] ${entry.doc.label}`, `Reference [${entry.citeIndex}] ${entry.doc.label}`)}
               onClick={() => onCitationClick?.(entry.citeIndex)}
             >
               {entry.citeIndex}
@@ -617,7 +617,7 @@ export function ImageLightbox({ src, alt, onClose }) {
       className="image-lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={`查看大图 ${alt || ""}`}
+      aria-label={chatT(`查看大图 ${alt || ""}`, `Enlarge image ${alt || ""}`)}
       onClick={onClose}
     >
       <img src={src} alt={alt} onClick={(e) => e.stopPropagation()} />
@@ -700,7 +700,7 @@ export function Attachment({ attachment, sessionId, onOpen, localPreviewURL }) {
         // The card shows no caption, so the hover title names the file.
         title={
           image
-            ? `${attachment.name}\n${failed ? "单击在产物栏打开" : "单击查看大图"}`
+            ? chatT(`${attachment.name}\n${failed ? "单击在产物栏打开" : "单击查看大图"}`, `${attachment.name}\n${failed ? "Click to open in artifacts" : "Click to enlarge"}`)
             : undefined
         }
         onClick={(e) => {

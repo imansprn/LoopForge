@@ -287,7 +287,7 @@ export function DraftCard({
         {remaining !== null ? (
           <p className="proposal-countdown" role="timer">
             {remaining > 0
-              ? `${formatCountdown(remaining)} 后未确认，AI 助手将直接执行`
+              ? chatT(`${formatCountdown(remaining)} 后未确认，AI 助手将直接执行`, `The AI assistant will proceed in ${formatCountdown(remaining)} if not confirmed`)
               : chatT("已超时，AI 助手即将直接执行", "Timed out; the AI assistant is about to execute directly")}
           </p>
         ) : null}
@@ -412,7 +412,7 @@ export function DraftCard({
           ) : draft.proposal ? (
             draft.tool === "issues_save" ? chatT("建需求并走 LOOP", "Create requirement and run LOOP") : chatT("走 LOOP", "Run LOOP")
           ) : (
-            `确认${summary.title}`
+            chatT(`确认${summary.title}`, `Confirm ${summary.title}`)
           )}
         </button>
       ) : null}

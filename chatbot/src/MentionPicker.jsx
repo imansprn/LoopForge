@@ -325,7 +325,7 @@ export default forwardRef(function MentionPicker(
           aria-label={chatT("搜索引用对象", "Search references")}
           placeholder={
             type
-              ? `搜索${referenceTypes.find((x) => x.type === type)?.label}…`
+              ? chatT(`搜索${referenceTypes.find((x) => x.type === type)?.label}…`, `Search ${referenceTypes.find((x) => x.type === type)?.label}…`)
               : chatT("搜索所有对象…", "Search everything…")
           }
           value={query}
@@ -344,7 +344,7 @@ export default forwardRef(function MentionPicker(
           <HarnessIcon name="doc" size={16} />
           <span>{chatT("会话主需求", "Main conversation requirement")}</span>
           <small>
-            {issueId ? `已关联 · ${currentIssue?.name || issueId}` : chatT("未关联", "Not linked")}
+            {issueId ? chatT(`已关联 · ${currentIssue?.name || issueId}`, `Linked · ${currentIssue?.name || issueId}`) : chatT("未关联", "Not linked")}
           </small>
           <HarnessIcon name="chevron-right" size={14} />
         </button>

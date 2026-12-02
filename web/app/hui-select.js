@@ -94,8 +94,12 @@
     }
     return null;
   }
+  function optionMetaIsData(option) {
+    return option.hasAttribute?.('data-i18n-skip') || (option.getAttribute?.('data-i18n-data-attrs') || '').split(/\s+/).includes('data-meta');
+  }
   function optionMeta(option) {
-    return option.getAttribute?.('data-meta') || option.dataset?.meta || '';
+    const meta = option.getAttribute?.('data-meta') || option.dataset?.meta || '';
+    return optionMetaIsData(option) ? meta : (window.lfTranslate?.(meta) ?? meta);
   }
   function optionSearch(option) {
     return option.getAttribute?.('data-search') || option.dataset?.search || '';
@@ -228,6 +232,7 @@
         }
         button.appendChild(label);
         const meta = el('span', 'hui-select-option-meta', optionMeta(option));
+        if (optionMetaIsData(option)) meta.setAttribute('data-i18n-skip', '');
         if (i === index) meta.appendChild(icon('check', 'hui-select-check'));
         button.appendChild(meta);
         button.addEventListener('click', event => { event.stopPropagation?.(); choose(i); });

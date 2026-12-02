@@ -130,7 +130,7 @@ export default function Participants({ session, users, compact = false }) {
     );
   return (
     <details ref={popover} className="conversation-people">
-      <summary aria-label={`查看会话参与人，${label}`} title={label}>
+      <summary aria-label={chatT(`查看会话参与人，${label}`, `View conversation participants, ${label}`)} title={label}>
         {faces}
       </summary>
       <div className="people-popover">

@@ -206,7 +206,7 @@ function CLIInstallControl({ engine, label, onResult }) {
       {status === "missing" || failed || unavailable ? (
         <button type="button" onClick={() => follow(!unavailable)}>
           <HarnessIcon name={unavailable ? "refresh" : "download"} size={13} />
-          {unavailable ? chatT("重新检查", "Check again") : failed ? chatT("重试安装", "Retry installation") : `安装 ${label}`}
+          {unavailable ? chatT("重新检查", "Check again") : failed ? chatT("重试安装", "Retry installation") : chatT(`安装 ${label}`, `Install ${label}`)}
         </button>
       ) : null}
       {status === "installing" ? (
@@ -217,15 +217,15 @@ function CLIInstallControl({ engine, label, onResult }) {
   );
 }
 
-const installStages = ["准备", "下载与安装", "验证"];
+const installStages = [chatT("准备", "Prepare"), chatT("下载与安装", "Download and install"), chatT("验证", "Verify")];
 
 function phaseDescription(phase, label) {
   switch (phase) {
-    case "waiting": return [0, "正在等待安装…"];
-    case "preparing": return [0, "正在准备安装…"];
-    case "downloading": return [1, "正在下载安装脚本…"];
-    case "verifying": return [2, `正在验证 ${label}…`];
-    default: return [1, `正在下载和安装 ${label}…`];
+    case "waiting": return [0, chatT("正在等待安装…", "Waiting for installation\u2026")];
+    case "preparing": return [0, chatT("正在准备安装…", "Preparing installation\u2026")];
+    case "downloading": return [1, chatT("正在下载安装脚本…", "Downloading installer\u2026")];
+    case "verifying": return [2, chatT(`正在验证 ${label}…`, `Verifying ${label}…`)];
+    default: return [1, chatT(`正在下载和安装 ${label}…`, `Downloading and installing ${label}…`)];
   }
 }
 
@@ -243,11 +243,11 @@ function CLIInstallProgress({ label, view }) {
   const downloaded = view.downloadedBytes || 0;
   const size = total
     ? `${formatFileSize(downloaded)} / ${formatFileSize(total)}`
-    : downloaded ? `已下载 ${formatFileSize(downloaded)}` : "";
+    : downloaded ? chatT(`已下载 ${formatFileSize(downloaded)}`, `Downloaded ${formatFileSize(downloaded)}`) : "";
   return (
     <div className="cli-install-progress">
       <div className="cli-install-progress-heading">
-        <strong role="status">{failed ? `${installStages[step]}失败` : description}</strong>
+        <strong role="status">{failed ? chatT(`${installStages[step]}失败`, `${installStages[step]} failed`) : description}</strong>
         {elapsed !== null ? <small>{chatT("已用时 ", "Elapsed time ")}{formatElapsed(elapsed)}</small> : null}
       </div>
       <ol className="cli-install-stages" aria-label={chatT("安装阶段", "Installation stage")}>

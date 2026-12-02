@@ -215,3 +215,52 @@ test('Git token verification rejects invalid tokens before save and accepts vali
   assert.equal(invalid.saved, false);
   assert.equal(valid.saved, true);
 });
+
+test('English credential forms translate instructions, hints, labels and provider-specific copy', async (t) => {
+  const app = await loadApp({ lang: 'en' });
+  t.after(app.close);
+  app.evaluate(`state.currentUser={...state.data.users[0],id:1,isGuest:false};state.data.users[0]=state.currentUser;renderPersonalSettings()`);
+  await settle(4);
+  const keys = JSON.parse(app.evaluate('JSON.stringify(CREDENTIAL_KINDS.filter(k=>!k.dialog).map(k=>k.key))'));
+  const han = /[\u3400-\u9fff]/u;
+  const attrs = ['title', 'aria-label', 'placeholder', 'data-tip', 'data-tooltip', 'data-meta'];
+  function untranslated(root) {
+    const left = [];
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      if (el.closest('[data-i18n-skip],[data-i18n-data],code,pre,script,style')) continue;
+      const check = value => {
+        if (value && han.test(app.window.lfTranslate(value.trim()))) left.push(value.trim());
+      };
+      for (const node of el.childNodes) if (node.nodeType === 3) check(node.nodeValue);
+      for (const attr of attrs) check(el.getAttribute(attr));
+    }
+    return left;
+  }
+  for (const key of keys) {
+    app.evaluate(`closeCredentialWizard(true);openCredentialWizard(${JSON.stringify(key)})`);
+    await settle(3);
+    const wizard = app.document.querySelector('#credentialWizard');
+    assert.ok(wizard, key);
+    assert.deepEqual(untranslated(wizard), [], key);
+    if (key === 'gitToken') {
+      wizard.querySelector('[data-github-method="manual"]').click();
+      await settle(3);
+      assert.deepEqual(untranslated(wizard), [], 'GitHub PAT form');
+    }
+    if (key === 'codexApiKey') {
+      const translated = node => app.window.lfTranslate(node.textContent.trim());
+      assert.equal(translated(wizard.querySelector('summary')), 'How to obtain an API key');
+      assert.equal(translated(wizard.querySelector('[data-credential-hint="secret"]')), 'Only injected when tasks you are responsible for run. Once saved, the key is no longer displayed in plain text.');
+      const steps = [...wizard.querySelectorAll('.credential-guide li > span:last-child')].map(translated);
+      assert.deepEqual(steps, [
+        "Create an API key in your model provider's console.",
+        'If using a proxy or private gateway, note its service URL.',
+        'Paste the API key and enter the Base URL if required. After saving, select models for AI conversations from the model catalog.',
+      ]);
+    }
+    app.evaluate('closeCredentialWizard(true)');
+  }
+  app.evaluate(`state.currentUser={...state.currentUser,gitHubCredentialConfigured:true,codeBuddyApiKeyConfigured:true,codexApiKeyConfigured:true,claudeCodeApiKeyConfigured:true,codeBuddyInternetEnvironment:'internal'};state.data.users[0]=state.currentUser;renderPersonalSettings()`);
+  await settle(5);
+  assert.deepEqual(untranslated(app.document.querySelector('#credentialPanel')), []);
+});

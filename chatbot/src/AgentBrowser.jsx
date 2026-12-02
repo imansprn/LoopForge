@@ -165,7 +165,7 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
         <iframe
           ref={frameRef}
           className="agent-browser-frame"
-          title={port === "file" ? chatT("工作区文件", "Workspace files") : `开发服务器 localhost:${port}`}
+          title={port === "file" ? chatT("工作区文件", "Workspace files") : chatT(`开发服务器 localhost:${port}`, `Dev server localhost:${port}`)}
           src={src}
           onLoad={() => {
             setLoading(false);
@@ -191,7 +191,7 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
         />
       </div>
       <div className="agent-browser-foot">
-        <span>{chatT("原生预览 · ", "Native preview · ")}{port === "file" ? chatT("工作区文件", "Workspace files") : `端口 ${port}`}</span>
+        <span>{chatT("原生预览 · ", "Native preview · ")}{port === "file" ? chatT("工作区文件", "Workspace files") : chatT(`端口 ${port}`, `Port ${port}`)}</span>
         <small role="status">
           {port === "file"
             ? chatT("页面在你的浏览器里直接渲染；文件改动后点刷新", "Rendered directly in your browser; refresh after file changes")

@@ -222,7 +222,7 @@ export default function KnowledgeSources({
                   className="knowledge-sources-more"
                   onClick={() => setExpandedRefs((v) => !v)}
                 >
-                  {expandedRefs ? chatT("收起", "Collapse") : `展开其余 ${hiddenCount} 篇`}
+                  {expandedRefs ? chatT("收起", "Collapse") : chatT(`展开其余 ${hiddenCount} 篇`, `Show ${hiddenCount} more documents`)}
                 </button>
               ) : null}
             </div>

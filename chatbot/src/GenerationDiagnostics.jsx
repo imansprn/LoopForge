@@ -292,9 +292,9 @@ export default function GenerationDiagnostics({
                 {proc ? (
                   <p className="diagnostic-attempt-meta">{chatT("进程：", "Process:")}{processStates[proc.state] || proc.state}
                     {proc.pid ? ` · PID ${proc.pid}` : ""}
-                    {proc.signal ? ` · 信号 ${proc.signal}` : ""}
-                    {` · 输出 ${proc.stdoutLines || 0}/${proc.stderrLines || 0} 行`}
-                    {lastOut ? ` · 最近输出 ${time(lastOut)}` : ""}
+                    {proc.signal ? chatT(` · 信号 ${proc.signal}`, ` · Signal ${proc.signal}`) : ""}
+                    {chatT(` · 输出 ${proc.stdoutLines || 0}/${proc.stderrLines || 0} 行`, ` · Output ${proc.stdoutLines || 0}/${proc.stderrLines || 0} lines`)}
+                    {lastOut ? chatT(` · 最近输出 ${time(lastOut)}`, ` · Last output ${time(lastOut)}`) : ""}
                   </p>
                 ) : null}
                 {attempt.firstError && report.dropped?.protocolEvents > 0 ? (

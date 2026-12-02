@@ -250,12 +250,12 @@ function RunAlert({
               />
               <span>
                 {fixedSince
-                  ? `已检测到你配置了${hint.label}，点「重试节点」继续`
+                  ? chatT(`已检测到你配置了${hint.label}，点「重试节点」继续`, `Your ${hint.label} is configured. Select Retry step to continue.`)
                   : configured
-                    ? `你的${hint.label}已配置。如果是失败之后才配的，直接点「重试节点」；否则它可能无效、已过期或权限不足，请按下面步骤重新生成`
+                    ? chatT(`你的${hint.label}已配置。如果是失败之后才配的，直接点「重试节点」；否则它可能无效、已过期或权限不足，请按下面步骤重新生成`, `Your ${hint.label} is configured. If configured after the failure, select Retry step. Otherwise it may be invalid, expired, or lack permissions; follow the steps below to regenerate it.`)
                     : mine
-                      ? `原因：你的${hint.label}未配置或无效`
-                      : `原因：${ownerName}的${hint.label}未配置或无效`}
+                      ? chatT(`原因：你的${hint.label}未配置或无效`, `Reason: your ${hint.label} is missing or invalid`)
+                      : chatT(`原因：${ownerName}的${hint.label}未配置或无效`, `Reason: ${ownerName}'s ${hint.label} is missing or invalid`)}
               </span>
             </div>
             {!fixedSince ? (

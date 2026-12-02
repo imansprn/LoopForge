@@ -506,3 +506,20 @@ test('English LOOP dispatch tab leaves no Chinese product copy', async (t) => {
   assert.deepEqual(leftoverChinese(root), []);
   assert.match(root.textContent, /Click “Set up trigger”/);
 });
+
+test('English Harness select translates option metadata without changing values or marked user data', async (t) => {
+  const en = await englishPage(['app/hui-select.js']);
+  t.after(() => en.close());
+  const doc = en.document;
+  const select = doc.createElement('select');
+  select.innerHTML = '<option value="project" data-meta="当前项目">本项目</option><option value="custom" data-meta="当前项目" data-i18n-data-attrs="data-meta">Custom</option><option value="personal" data-meta="仅自己可见">个人</option>';
+  doc.body.append(select);
+  const api = en.HuiSelect.enhance(select);
+  api.trigger.click();
+  await new Promise(resolve => en.setTimeout(resolve, 0));
+  const metadata = () => [...api.panel.querySelectorAll('.hui-select-option-meta')].map(el => el.textContent);
+  assert.deepEqual(metadata(), ['Current project', '当前项目', 'Only you']);
+  assert.equal(select.options[0].getAttribute('data-meta'), 'Current project');
+  assert.equal(select.options[1].getAttribute('data-meta'), '当前项目');
+  assert.deepEqual([...select.options].map(o => o.value), ['project', 'custom', 'personal']);
+});

@@ -1,3 +1,4 @@
+import { chatT } from "./i18n.js";
 import React from "react";
 import HarnessIcon from "./HarnessIcon";
 
@@ -13,7 +14,7 @@ export function SidebarSection({
   return (
     <section
       className={`sidebar-project-section ${className}`.trim()}
-      aria-label={`${title}的会话`}
+      aria-label={chatT(`${title}的会话`, `Conversations for ${title}`)}
     >
       <button
         type="button"

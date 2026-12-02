@@ -92,7 +92,7 @@
   // User-authored text only gets whole-string dictionary hits, never fragment
   // rewrites, so a sentence typed by a person is not turned into mixed prose.
   const DATA_SEL = '[data-i18n-data],.ai-user-bubble,.ai-think-body,.collab-process-body,.collab-list-item,.issue-title-cell b,#issueDetailTitle,.detail-desc,.comment-row p';
-  const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tip', 'data-tooltip'];
+  const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tip', 'data-tooltip', 'data-meta'];
   // data-i18n-data-attrs="aria-label title" marks only those attributes as
   // user data, for an element whose own copy must still be translated (a card
   // labelled with the asset name it shows).
@@ -236,6 +236,8 @@
     if (el.closest && el.closest(SKIP_SEL) && !el.hasAttribute("data-i18n-ui-attrs")) return;
     for (const name of ATTRS) {
       const value = el.getAttribute && el.getAttribute(name);
+      // Metadata can contain user data; explicitly marked values must stay intact.
+      if (name === 'data-meta' && dataAttr(el, name)) continue;
       if (value && HAN.test(value)) {
         const next = dataAttr(el, name) ? translateExact(value) : translate(value);
         if (next !== value) el.setAttribute(name, next);

@@ -392,7 +392,7 @@ export default function ArtifactPanel({
           <strong>{artifact.name}</strong>
           <small>
             {target
-              ? `${artifact.kind === "sop" ? "LOOP" : "角色"} · ${artifact.asset?.status === "published" ? "已发布" : "已保存"}`
+              ? chatT(`${artifact.kind === "sop" ? "LOOP" : "角色"} · ${artifact.asset?.status === "published" ? "已发布" : "已保存"}`, `${artifact.kind === "sop" ? "LOOP" : "Role"} · ${artifact.asset?.status === "published" ? "Published" : "Saved"}`)
               : artifact.source}
             {artifact.size
               ? ` · ${artifact.size < 1024 ? `${artifact.size} B` : `${Math.ceil(artifact.size / 1024)} KB`}`
@@ -800,8 +800,8 @@ export default function ArtifactPanel({
                           <small>
                             <i className={`artifact-run-dot status-${{ done: "succeeded", running: "running", failed: "failed" }[status.tone] || "canceled"}`} />
                             {status.label}
-                            {agent.model ? ` · 模型 ${agent.model}` : ""}
-                            {count > 1 ? ` · 派发 ${count} 次` : ""}
+                            {agent.model ? chatT(` · 模型 ${agent.model}`, ` · Model ${agent.model}`) : ""}
+                            {count > 1 ? chatT(` · 派发 ${count} 次`, ` · Dispatched ${count} times`) : ""}
                             {agent.dispatches.at(-1)?.detail
                               ? ` · ${agent.dispatches.at(-1).detail}`
                               : ""}

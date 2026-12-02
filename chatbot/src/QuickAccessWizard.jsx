@@ -1955,7 +1955,7 @@ export default function QuickAccessWizard({
                               )}
                               {selectedRepo?.provider === "ssh" && sshKeysLoaded && !repoAccess.ready ? (
                                 <p className="qa-hint is-error" role="alert">
-                                  {sshCredentials.error ? chatT("无法读取 SSH 密钥配置，请稍后重试。", "Unable to load SSH key settings. Please try again later.") : `尚未配置 ${selectedRepo.host} 的 SSH 密钥，可返回上一步添加，也可稍后在个人配置中添加。`}
+                                  {sshCredentials.error ? chatT("无法读取 SSH 密钥配置，请稍后重试。", "Unable to load SSH key settings. Please try again later.") : chatT(`尚未配置 ${selectedRepo.host} 的 SSH 密钥，可返回上一步添加，也可稍后在个人配置中添加。`, `No SSH key is configured for ${selectedRepo.host}. Return to the previous step to add one, or add it later in personal settings.`)}
                                 </p>
                               ) : null}
                             </div>
@@ -2093,8 +2093,8 @@ export default function QuickAccessWizard({
                               <span className="qa-dot is-ok" />
                               <span>
                                 {projectMode === "create"
-                                  ? `新建项目「${newProjectName || "新项目"}」`
-                                  : `使用已有项目「${currentProject?.name || "当前项目"}」`}
+                                  ? chatT(`新建项目「${newProjectName || "新项目"}」`, `Create project “${newProjectName || "New project"}”`)
+                                  : chatT(`使用已有项目「${currentProject?.name || "当前项目"}」`, `Use existing project “${currentProject?.name || "Current project"}”`)}
                                 {" · "}
                                 {bindRepoNow && parsedRepo && !repoBindBlocked
                                   ? chatT(`绑定 ${parsedRepo.name}`, `Link ${parsedRepo.name}`)

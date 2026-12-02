@@ -71,7 +71,7 @@ function NodeArtifact({ run, artifact, onPreview }) {
         onClick={() => onPreview(file)}
         onDoubleClick={image ? () => setZoom(true) : undefined}
         title={image ? chatT("单击预览，双击查看大图", "Click to preview; double-click to enlarge") : undefined}
-        aria-label={`预览 ${file.name}`}
+        aria-label={chatT(`预览 ${file.name}`, `Preview ${file.name}`)}
       >
         {image ? <img src={file.url} alt={file.name} loading="lazy" /> : null}
         <span className="node-artifact-file">
@@ -92,7 +92,7 @@ function NodeArtifact({ run, artifact, onPreview }) {
         className="icon-button node-artifact-download"
         href={file.url}
         download={file.name}
-        aria-label={`下载 ${file.name}`}
+        aria-label={chatT(`下载 ${file.name}`, `Download ${file.name}`)}
       >
         <Download size={15} />
       </a>
