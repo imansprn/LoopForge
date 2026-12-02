@@ -427,7 +427,7 @@ func scheduledAssistantPrompt(task assistantTask, mode assistantExecMode) string
 		prefix += " 启动、派发或重试 LOOP 时直接调用平台工具并保留返回的运行 ID。需要等待 LOOP 结果时，用 agentflow__runs_wait，path.id 填派发结果的 runId（runs_start 返回 id）。" +
 			"只有 timedOut=true 才继续等待同一运行。收到终态（succeeded、failed、cancelled）或 waiting、paused 后结束等待并如实汇报，必要时用 runs_get 查看原因。"
 	}
-	return prefix + " 按下面的提示词原文执行。\n" + task.Prompt + domain.NotificationAIInstructions(task.Notifications)
+	return prefix + " 按下面的提示词原文执行。\nUse the language explicitly requested in the task instructions for user-facing reports and notifications; otherwise use the language of the task instructions, not the language of this internal wrapper.\n" + task.Prompt + domain.NotificationAIInstructions(task.Notifications)
 }
 
 func normalizeAssistantTask(in assistantTask, existing assistantTask) (assistantTask, error) {

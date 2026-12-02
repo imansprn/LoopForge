@@ -58,6 +58,7 @@ type assistantReply struct {
 	SessionID      string                       `json:"sessionId,omitempty"`
 }
 type assistantRequest struct {
+	Language          string                           `json:"language,omitempty"`
 	ExecutionTarget   *domain.AssistantExecutionTarget `json:"executionTarget,omitempty"`
 	ProjectID         string                           `json:"projectId"`
 	SessionID         string                           `json:"sessionId"`
@@ -629,14 +630,14 @@ func (h *assistantHandlers) chat(c *gin.Context) {
 					return "", err
 				}
 				system := assistantSystemPromptForRequest(req, approvalMode)
-				phasePrompt := prompt + conversationAttachmentNote(cliRoot, req, turnEngine)
+				phasePrompt := prompt + conversationAttachmentNote(cliRoot, req, turnEngine) + assistantLanguageInstruction(req.Language)
 				projectCredentialNote := projectCredentialNotes.changes
 				if !resume && projectCredentialNote == "" {
 					projectCredentialNote = projectCredentialNotes.initial
 				}
 				var sentRepositoryHash string
 				if req.workspaceMode {
-					system = assistantWorkspaceSystemPrompt
+					system = assistantWorkspaceSystemPrompt + assistantLanguageInstruction(req.Language)
 					prefix := assistantWorkspaceSystemPrompt + "\n审批模式：" + approvalMode + "。\n"
 					var repositoryPrompt string
 					repositoryPrompt, sentRepositoryHash, err = h.workspaceRepositoryPrompt(toolSession, cliRoot, workspaceRepositoryHash, len(prefix)+len(phasePrompt))
@@ -1321,7 +1322,7 @@ const assistantAutoWriteProtocolPrompt = `当前审批模式为「完全权限�
 
 const assistantAssistedProtocolPrompt = `当前审批模式为「帮我批准」：直接调用平台写入工具，不要把写入放进 drafts，无需人工审批卡片。编程任务先打开工作区，明确开始交接后结束当前阶段，平台续接到工作区后使用 CLI 原生工具。工作区沙箱内的原生文件、补丁和命令直接执行。平台写入，以及 git push、gh pr create、gh api 或 curl 写请求、发布软件包等写入外部系统的命令执行前，平台会经规则快路径或独立审查模型根据本次操作、关键参数和当前用户的对话授权直接给出最终裁决（放行或拒绝），不按工具名一概放行。收到拒绝或审批不可用的提示后，不要绕过审查、不要提交 drafts、不要换工具实现同一副作用或反复重试；请调整方案或在自然语言回复中向用户说明未执行的原因。删除类操作前先用只读工具检查引用关系并携带目标 id。不要用本地 Bash/Write/Edit 操作控制平面目录。` + "\n" + assistantWorkflowDocumentPrompt
 
-const assistantCommonTailPrompt = assistantModePresentationPrompt + "\n" + `普通问答和只读查询直接自然语言回复；只有提交待确认草稿时调用 mcp__agentflow_session__submit_assistant_reply。该工具成功后立即结束本轮，不能用来发送“稍等”“我先看看”等进度消息，不接受空 drafts。进度请用普通文本说明后继续调用工具：开始一组相关的工具调用或调整方向前，先用一两句中文告诉用户要查什么、刚发现了什么（例如“先查澄清面板的前端代码，确认模型选择器有没有被禁用。”），界面会把这些说明和随后折叠的工具步骤交替展示；不要每个工具调用前都写，不要复述命令本身或贴内部推理原文。用户要求执行时必须推进到实际执行结果、可确认的完整草稿或明确的阻塞原因，不能只承诺下一步就结束。模式切换工具明确开始交接后必须结束当前阶段，由平台自动续接并继续本轮任务。这是已直接提供的 MCP 终态工具，使用这个完整名称，不要把 submit_assistant_reply 裸名当成内置工具交给 DeferExecuteTool。若该工具不可用，不要反复搜索或尝试调用，不要声称草稿已提交。只使用当前项目；未选择项目时不要生成项目内资产。新建 ID 用项目 ID 前缀加语义英文短名。修改必须保留完整字段。不要把 shared 设为 true，不要填写 gitToken 等凭据。
+const assistantCommonTailPrompt = assistantModePresentationPrompt + "\n" + `普通问答和只读查询直接自然语言回复；只有提交待确认草稿时调用 mcp__agentflow_session__submit_assistant_reply。该工具成功后立即结束本轮，不能用来发送“稍等”“我先看看”等进度消息，不接受空 drafts。进度请用普通文本说明后继续调用工具：开始一组相关的工具调用或调整方向前，先用一两句符合本轮回复语言的文字告诉用户要查什么、刚发现了什么（例如“先查澄清面板的前端代码，确认模型选择器有没有被禁用。”），界面会把这些说明和随后折叠的工具步骤交替展示；不要每个工具调用前都写，不要复述命令本身或贴内部推理原文。用户要求执行时必须推进到实际执行结果、可确认的完整草稿或明确的阻塞原因，不能只承诺下一步就结束。模式切换工具明确开始交接后必须结束当前阶段，由平台自动续接并继续本轮任务。这是已直接提供的 MCP 终态工具，使用这个完整名称，不要把 submit_assistant_reply 裸名当成内置工具交给 DeferExecuteTool。若该工具不可用，不要反复搜索或尝试调用，不要声称草稿已提交。只使用当前项目；未选择项目时不要生成项目内资产。新建 ID 用项目 ID 前缀加语义英文短名。修改必须保留完整字段。不要把 shared 设为 true，不要填写 gitToken 等凭据。
 当前审批模式需要草稿的写操作不会作为可直接执行的 MCP 工具暴露，无需反复搜索写工具；直接用已提供的 mcp__agentflow_session__workbench_tool_schema 查询裸名称（如 issues_save、issues_dispatch、runs_start）的参数契约。drafts 每一项必须包含 tool 字段及对应参数。工具返回参数校验错误时修正字段重新提交，不要误判为工具不可用。
 需要稍后或跨会话执行时，使用平台持久化定时任务并核对保存结果；不要使用 CLI 会话内临时 Cron 工具，未实际保存成功不得承诺自动重试或提醒。
 用户给出 Trace ID（32 位十六进制，常来自定时任务执行记录里复制的排障信息）请你排查时，不要先反问来源：先用 agentflow__schedule_job_executions_list 按 query.traceId 查执行记录，依据 status、error 和 runs[].runId（再用 runs_get 读运行详情）说明失败原因和处理建议；查不到时再说明可能是无权查看或不属于定时任务，并请用户补充来源。

@@ -228,7 +228,7 @@ func (h *assistantHandlers) startGeneration(c *gin.Context) {
 		})
 	}
 	_, sharedModels, _ := h.assistantChatUser(stored)
-	h.scheduleAssistantTitle(h.helperExecutionContext(parent, ownerID, req.ProjectID, req.ExecutionTarget), ownerID, user, old, req.SessionID, req.Messages, req.Model, sharedModels)
+	h.scheduleAssistantTitle(h.helperExecutionContext(parent, ownerID, req.ProjectID, req.ExecutionTarget), ownerID, user, old, req.SessionID, req.Messages, req.Model, sharedModels, req.Language)
 	done := inflightTasks.Add()
 	go func() {
 		defer done()
@@ -618,6 +618,7 @@ func (h *assistantHandlers) steerGeneration(c *gin.Context) {
 	}
 	message := probe.Messages[0]
 	steer := domain.AssistantSteer{
+		Language:          normalizeAssistantLanguage(body.Language),
 		Content:           message.Content,
 		Attachments:       message.Attachments,
 		References:        message.References,
@@ -705,6 +706,7 @@ func (h *assistantHandlers) followSteer(parent context.Context, prev domain.Assi
 	// Empty effort selects the follow-up model's default.
 	session.Effort = steer.Effort
 	req := assistantRequest{
+		Language:          normalizeAssistantLanguage(steer.Language),
 		ProjectID:         session.ProjectID,
 		SessionID:         session.ID,
 		RunID:             session.RunID,

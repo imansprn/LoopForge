@@ -280,7 +280,7 @@ func (h *assistantHandlers) writeConversationAssets(root string, req assistantRe
 	}
 	for _, role := range req.roles {
 		name := roleSubagentName(role.Role.ID)
-		if err := os.WriteFile(filepath.Join(agents, name+".md"), []byte(conversationRoleAgentFile(role, req.workspaceMode)), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(agents, name+".md"), []byte(conversationRoleAgentFile(role, req.workspaceMode)+assistantLanguageInstruction(req.Language)), 0o644); err != nil {
 			return err
 		}
 	}

@@ -384,6 +384,23 @@ describe("conversation hooks", () => {
     history.replaceState({}, "", "/");
   });
 
+  test("sends the selected UI language without modifying the prompt", async () => {
+    localStorage.setItem("loopforge.lang", "en");
+    try {
+      const { result } = renderHook(() => useChat());
+      await waitFor(() => expect(result.current.ready).toBe(true));
+      const text = "Explain in Indonesian: 中文";
+      await act(() => result.current.send({ text }));
+      expect(writeMock).toHaveBeenCalledWith("/api/assistant/generations", expect.objectContaining({
+        language: "en", messages: [expect.objectContaining({ role: "user", content: text })],
+      }));
+      localStorage.setItem("loopforge.lang", "zh");
+      const stored = { id: "s1", projectId: "p1", model: "m1", messages: [{ role: "user", content: text }] };
+      await act(() => result.current.regenerate(stored));
+      expect(writeMock).toHaveBeenLastCalledWith("/api/assistant/generations", expect.objectContaining({ language: "zh", messages: stored.messages }));
+    } finally { localStorage.removeItem("loopforge.lang"); }
+  });
+
   test("switches Main Bot to another CLI and sends its executor", async () => {
     localStorage.removeItem("loopforge.assistant.executor");
     const { result } = renderHook(() => useChat());

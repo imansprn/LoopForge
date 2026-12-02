@@ -1,4 +1,4 @@
-import { chatT } from "./i18n.js";
+import { chatLanguage, chatT } from "./i18n.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, write, sessionPath, newId, mergeEvents, restoreStream, parseReply } from "./api.js";
 import { RichContent } from "./RichContent";
@@ -334,6 +334,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
       const message = { role: "user", content, createdAt: new Date().toISOString() };
       const g = await write("/api/assistant/generations", {
         surface: SURFACE,
+        language: chatLanguage(),
         projectId: begun.projectId || context.projectId,
         sessionId: id,
         model,

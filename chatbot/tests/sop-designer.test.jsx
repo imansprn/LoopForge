@@ -141,7 +141,7 @@ describe("SopDesigner", () => {
     await waitFor(() => expect(send).toHaveBeenCalled());
     const request = send.mock.calls[0][1];
     expect(request).toMatchObject({
-      surface: "sop-designer", projectId: "p1", workflowId: "sop-a", approvalMode: "confirm", model: "cb-model",
+      surface: "sop-designer", language: "zh", projectId: "p1", workflowId: "sop-a", approvalMode: "confirm", model: "cb-model",
       canvas: { id: "sop-a", nodes: [{ id: "plan" }], edges: [] },
     });
     expect(request.messages).toEqual([expect.objectContaining({ role: "user", content: "在实现后加人工评审" })]);

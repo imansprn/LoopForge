@@ -38,6 +38,7 @@ type AssistantGeneration struct {
 
 // AssistantSteer redirects a running reply without discarding it first.
 type AssistantSteer struct {
+	Language          string                `json:"language,omitempty"`
 	Content           string                `json:"content"`
 	Attachments       []AssistantAttachment `json:"attachments,omitempty"`
 	References        []AssistantReference  `json:"references,omitempty"`

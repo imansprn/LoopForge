@@ -1,3 +1,4 @@
+import { chatLanguage, chatT } from "./i18n.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api,
@@ -1186,7 +1187,8 @@ export function useChat() {
       await write(
         `${sessionPath(id)}/generation/steer?generationId=${encodeURIComponent(from)}`,
         {
-          content: item.text || "请阅读本轮附件并回答。",
+          content: item.text || chatT("请阅读本轮附件并回答。", "Please read the attached files and respond."),
+          language: chatLanguage(),
           attachments: item.attachments || [],
           references: item.references || [],
           requireExactModel: true,
@@ -1333,7 +1335,7 @@ export function useChat() {
           changeURL(s.id);
         }
       }
-      const content = text.trim() || "请阅读本轮附件并回答。";
+      const content = text.trim() || chatT("请阅读本轮附件并回答。", "Please read the attached files and respond.");
       const pending = {
         role: "user",
         authorId: user?.id,
@@ -1366,6 +1368,7 @@ export function useChat() {
       if (currentId.current === s.id) setGenerationKnown(null);
       const g = await write("/api/assistant/generations", {
         clientRequestId,
+        language: chatLanguage(),
         requireExactModel: true,
         sessionId: s.id,
         projectId: s.projectId || "",
@@ -1492,6 +1495,7 @@ export function useChat() {
       if (currentId.current === stored.id) setGenerationKnown(null);
       const g = await write("/api/assistant/generations", {
         sessionId: stored.id,
+        language: chatLanguage(),
         requireExactModel: true,
         projectId: stored.projectId || "",
         runId: stored.runId || "",

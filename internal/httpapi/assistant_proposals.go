@@ -524,6 +524,7 @@ func (h *assistantHandlers) expireProposalLater(parent context.Context, g domain
 			return
 		}
 		steer.Model, steer.Effort, steer.ApprovalMode = req.Model, req.Effort, req.ApprovalMode
+		steer.Language = req.Language
 		h.followSteer(parent, g, steer, actor)
 	})
 }

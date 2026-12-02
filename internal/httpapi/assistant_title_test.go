@@ -40,15 +40,15 @@ func TestAssistantTitlePromptOnlyForANewLongMessage(t *testing.T) {
 }
 
 func TestDecodeAssistantTitleSummary(t *testing.T) {
-	got, err := decodeAssistantTitleSummary("```json\n{\"title\":\"梳理积分商城需求。\"}\n```")
+	got, err := decodeAssistantTitleSummary("```json\n{\"title\":\"梳理积分商城需求。\"}\n```", "zh")
 	if err != nil || got != "梳理积分商城需求" {
 		t.Fatalf("decoded %q %v", got, err)
 	}
-	long, err := decodeAssistantTitleSummary(`{"title":"` + strings.Repeat("题", 30) + `"}`)
+	long, err := decodeAssistantTitleSummary(`{"title":"`+strings.Repeat("题", 30)+`"}`, "zh")
 	if err != nil || long != strings.Repeat("题", 16) {
 		t.Fatalf("truncated %q %v", long, err)
 	}
-	if _, err := decodeAssistantTitleSummary(`{"title":""}`); err == nil {
+	if _, err := decodeAssistantTitleSummary(`{"title":""}`, "zh"); err == nil {
 		t.Fatal("empty title")
 	}
 }
@@ -82,7 +82,7 @@ func TestAssistantTitleModelReusesSessionModelOnOtherCLIs(t *testing.T) {
 
 func TestAssistantTitleSummaryNeedsTheSessionCLICredential(t *testing.T) {
 	user := domain.User{CodeBuddyAPIKey: "cb-key"}
-	if _, err := runAssistantTitleSummary(context.Background(), user, "codex:gpt-5.5", "low", "梳理需求"); err == nil || !strings.Contains(err.Error(), "credential unavailable") {
+	if _, err := runAssistantTitleSummary(context.Background(), user, "codex:gpt-5.5", "low", "梳理需求", "zh"); err == nil || !strings.Contains(err.Error(), "credential unavailable") {
 		t.Fatalf("a Codex session must not fall back to CodeBuddy: %v", err)
 	}
 }
@@ -137,7 +137,7 @@ func TestScheduleAssistantTitleWritesSummary(t *testing.T) {
 		t.Fatal(err)
 	}
 	old, _ := st.AssistantSession(1, id)
-	h.scheduleAssistantTitle(context.Background(), 1, domain.User{ID: 1}, old, id, []domain.AssistantMessage{{Role: "user", Content: prompt + "，请按模块列出缺口"}}, assistantChatDefaultModel, nil)
+	h.scheduleAssistantTitle(context.Background(), 1, domain.User{ID: 1}, old, id, []domain.AssistantMessage{{Role: "user", Content: prompt + "，请按模块列出缺口"}}, assistantChatDefaultModel, nil, "zh")
 	deadline := time.Now().Add(2 * time.Second)
 	var got domain.AssistantSession
 	for time.Now().Before(deadline) {

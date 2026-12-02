@@ -120,9 +120,9 @@ func assistantRequestApprovalMode(req assistantRequest) string {
 
 func assistantSystemPromptForRequest(req assistantRequest, mode string) string {
 	if req.sopDesigner() {
-		return assistantSOPDesignerSystemPrompt
+		return assistantSOPDesignerSystemPrompt + assistantLanguageInstruction(req.Language)
 	}
-	return withSpaceDeliverable(req, assistantSystemPromptForMode(mode))
+	return withSpaceDeliverable(req, assistantSystemPromptForMode(mode)) + assistantLanguageInstruction(req.Language)
 }
 
 // Only approval receipts may update a shared transcript. Existing messages and

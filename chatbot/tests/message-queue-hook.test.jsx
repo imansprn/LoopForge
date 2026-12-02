@@ -464,6 +464,7 @@ describe("sending while a reply runs", () => {
     expect(steerPosts()).toHaveLength(1);
     expect(steerPosts()[0][0]).toContain("generationId=g-running");
     expect(steerPosts()[0][1].content).toBe("先看 CI");
+    expect(steerPosts()[0][1].language).toBe("zh");
     expect(result.current.steering?.text).toBe("先看 CI");
     expect(result.current.queue.map((m) => m.id)).toEqual([second.id]);
 
